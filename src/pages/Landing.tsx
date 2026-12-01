@@ -405,19 +405,8 @@ const Landing: React.FC = () => {
         </section>
 
         {/* The app, at landing scale */}
-        <section className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6 md:pt-10">
-          <div className="grid gap-6 md:grid-cols-12 md:items-end">
-            <div className="md:col-span-7">
-              <p className="section-label">The app</p>
-              <h2 className="mt-2 text-balance text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-3xl">
-                One search field for every tab you own.
-              </h2>
-            </div>
-            <p className="max-w-[42ch] text-sm leading-relaxed text-muted-foreground md:col-span-5">
-              The web app reads what the extension writes. Type below to filter by tab, domain or
-              device.
-            </p>
-          </div>
+        <section className="mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6 md:pt-10">
+          <h2 className="section-label">The app</h2>
 
           <div className="glass-strong mt-6 overflow-hidden rounded-2xl">
             <div className="grid lg:grid-cols-[216px_minmax(0,1fr)]">
@@ -554,8 +543,7 @@ const Landing: React.FC = () => {
             </div>
           </div>
 
-          <div className="mt-3 flex flex-col gap-1 text-[11px] text-muted-foreground sm:flex-row sm:items-baseline sm:justify-between">
-            <p>The web app, reading the same data the extension writes. Type above to filter.</p>
+          <div className="mt-3 flex text-[11px] text-muted-foreground sm:justify-end">
             <p className="shrink-0">{SUPPORTED}</p>
           </div>
         </section>
