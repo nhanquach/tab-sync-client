@@ -387,22 +387,37 @@
     @apply bg-foreground/[0.07];
     animation: skeleton-pulse 1.4s ease-in-out infinite;
   }
-  /* Landing hero: tabs arrive one after another, then drift. Decoration only. */
-  .stream-in {
-    animation: stream-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* Landing hero: tabs keep arriving forever — enter from below, hold, leave upward.
+     Per-card negative delays spread arrivals evenly across the cycle. Decoration only. */
+  .stream-loop {
+    animation: stream-loop var(--stream-duration, 18s) linear infinite;
   }
-  @keyframes stream-in {
-    from {
+  @keyframes stream-loop {
+    0% {
       opacity: 0;
-      transform: translate3d(14px, 30px, 0) scale(0.94);
+      transform: translate3d(0, 26px, 0) scale(0.95);
     }
-    to {
+    5% {
       opacity: 1;
       transform: translate3d(0, 0, 0) scale(1);
+    }
+    86% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(0, -22px, 0) scale(0.97);
     }
   }
   .tab-drift {
     animation: tab-drift 8s ease-in-out infinite alternate;
+  }
+  /* Phones: the stream alone is enough motion, and 24 floating blur layers are not cheap. */
+  @media (max-width: 640px) {
+    .tab-drift {
+      animation: none;
+    }
   }
   @keyframes tab-drift {
     from {

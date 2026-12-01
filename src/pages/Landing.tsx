@@ -91,6 +91,11 @@ const FIELD_TABS = PREVIEW_DEVICES.flatMap((device) =>
 
 const FIELD_ROTATIONS = [-1.2, 0.7, -0.4, 1.1, -0.8, 0.3, 1.2, -0.5, 0.9, -1, 0.4, -0.7];
 
+// The field repeats so it can stream forever: one loop of the tab list is 18s, and each card
+// starts its own copy of the loop a little later than the last.
+const FIELD_STREAM = [...FIELD_TABS, ...FIELD_TABS];
+const STREAM_PERIOD = 18;
+
 const PREVIEW_VIEWS = [
   { id: "open", label: "Open tabs", icon: Layers },
   { id: "archived", label: "Archived", icon: Archive },
@@ -319,11 +324,15 @@ const Landing: React.FC = () => {
         <section className="relative isolate overflow-hidden">
           <div aria-hidden className="pointer-events-none absolute inset-0 select-none">
             <div className="absolute -top-16 left-1/2 w-[140%] -translate-x-1/2 columns-2 gap-3 px-4 opacity-70 sm:w-[1100px] sm:columns-3 sm:opacity-80 sm:px-6 lg:w-[1500px] lg:columns-4">
-              {[...FIELD_TABS, ...FIELD_TABS].map((tab, index) => (
+              {FIELD_STREAM.map((tab, index) => (
                 <div
                   key={`${index}-${tab.device}-${tab.title}`}
-                  className="stream-in mb-3 break-inside-avoid"
-                  style={{ animationDelay: `${80 + index * 70}ms` }}
+                  className="stream-loop mb-3 break-inside-avoid"
+                  style={{
+                    animationDelay: `-${
+                      index * (STREAM_PERIOD / FIELD_STREAM.length) + (index % 3) * 0.4
+                    }s`,
+                  }}
                 >
                   <div
                     style={{
@@ -331,7 +340,7 @@ const Landing: React.FC = () => {
                     }}
                   >
                     <div
-                      className="glass tab-drift rounded-xl p-3"
+                      className="tab-drift rounded-xl border border-border bg-card p-3 shadow-[0_1px_2px_hsl(var(--shadow-color)/0.06)]"
                       style={{
                         animationDuration: `${7 + (index % 4)}s`,
                         animationDelay: `${(index % 5) * -1.4}s`,
