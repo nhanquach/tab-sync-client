@@ -12,8 +12,7 @@ import "./sync-stage.css";
  * sync-stage.css maps it to four beats; this file is the cast of shapes only.
  */
 
-const chrome = BROWSERS[0];
-const firefox = BROWSERS[1];
+const [chrome, firefox, edge, brave, opera] = BROWSERS;
 
 const CAPTIONS = [
   {
@@ -152,6 +151,23 @@ const SyncStage: React.FC = () => {
             <div className="ss-world" aria-hidden>
               <div className="ss-floor" />
 
+              {/* Two more browsers peeking from behind the source window. */}
+              <Slab
+                className="ss-slab ss-behind ss-behind-2"
+                title="Opera"
+                device="Work MacBook"
+                count={2}
+                mark={<BrowserMark browser={opera} className="h-3 w-3" />}
+                rows={[]}
+              />
+              <Slab
+                className="ss-slab ss-behind ss-behind-1"
+                title="Brave"
+                device="Work MacBook"
+                count={3}
+                mark={<BrowserMark browser={brave} className="h-3 w-3" />}
+                rows={[]}
+              />
               <Slab
                 className="ss-source"
                 title="Chrome"
@@ -196,6 +212,15 @@ const SyncStage: React.FC = () => {
               />
 
               <Slab
+                className="ss-edge"
+                title="Edge"
+                device="Work PC"
+                count={3}
+                mark={<BrowserMark browser={edge} className="h-3 w-3" />}
+                rows={["Expense claim — February"]}
+              />
+
+              <Slab
                 className="ss-phone"
                 title="Phone"
                 device="Phone"
@@ -214,16 +239,19 @@ const SyncStage: React.FC = () => {
               </svg>
 
               <svg className="ss-lines ss-lines-d" viewBox="0 0 960 440" aria-hidden>
-                <path className="ss-track" d="M250 220 L355 210" />
-                <path className="ss-track" d="M605 190 C662 170 662 120 710 112" />
-                <path className="ss-track" d="M605 214 C662 240 662 320 710 338" />
-                <path className="ss-line ss-line-1" pathLength={1} d="M250 220 L355 210" />
-                <path className="ss-line ss-line-2" pathLength={1} d="M605 190 C662 170 662 120 710 112" />
-                <path className="ss-line ss-line-2" pathLength={1} d="M605 214 C662 240 662 320 710 338" />
+                <path className="ss-track" d="M266 190 L355 190" />
+                <path className="ss-track" d="M605 175 C660 175 655 70 710 70" />
+                <path className="ss-track" d="M605 195 C660 195 655 218 710 218" />
+                <path className="ss-track" d="M605 215 C660 235 655 368 710 368" />
+                <path className="ss-line ss-line-1" pathLength={1} d="M266 190 L355 190" />
+                <path className="ss-line ss-line-2" pathLength={1} d="M605 175 C660 175 655 70 710 70" />
+                <path className="ss-line ss-line-2" pathLength={1} d="M605 195 C660 195 655 218 710 218" />
+                <path className="ss-line ss-line-2" pathLength={1} d="M605 215 C660 235 655 368 710 368" />
               </svg>
 
               <TabCard className="ss-card-a" />
               <TabCard className="ss-card-b" />
+              <TabCard className="ss-card-c" />
 
               <div className="ss-palette glass-strong rounded-xl p-1.5">
                 <div className="flex items-center gap-1.5 rounded-lg border border-primary-ink/40 bg-card px-2 py-1.5">
@@ -233,6 +261,7 @@ const SyncStage: React.FC = () => {
                 <div className="mt-1 space-y-0.5">
                   {[
                     ["Work MacBook", "Flights to Lisbon — March"],
+                    ["Work PC", "Expense claim — February"],
                     ["Phone", "Shoes for the marathon"],
                   ].map(([device, title], i) => (
                     <div

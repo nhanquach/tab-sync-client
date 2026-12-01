@@ -119,12 +119,20 @@
   height: 120px;
 }
 .ss-ff,
-.ss-phone {
+.ss-phone,
+.ss-edge {
   --k: calc(var(--t3) * (1 - var(--t4)));
   --z: -30px;
   top: 352px;
   width: 154px;
   height: 108px;
+}
+/* Windows stacked behind Chrome: the browsers a tab can also come from. Wide screens only. */
+.ss-behind,
+.ss-edge,
+.ss-card-c,
+.ss-line-c {
+  display: none;
 }
 .ss-ff {
   left: 0;
@@ -185,6 +193,13 @@
       calc(var(--e1) * (1 - var(--e3)) * 50px)
     )
     scale(calc(1 - var(--e2) * (1 - var(--e2)) * 0.08 - var(--e3) * (1 - var(--e3)) * 0.08));
+}
+.ss-card-c {
+  left: 91px;
+  top: 196px;
+  opacity: min(clamp(0, calc(var(--t3) * 30), 1), calc(1 - var(--e4) * 0.7));
+  transform: translate3d(calc(var(--e3) * var(--cx, 83px)), calc(var(--e3) * var(--cy, 196px)), 0)
+    scale(calc(1 - var(--e3) * (1 - var(--e3)) * 0.08));
 }
 .ss-card-b {
   left: 91px;
@@ -294,17 +309,36 @@
     --cw: 226px;
     --rx: 12deg;
     --ry: -18deg;
-    --a1x: 355px;
-    --a1y: 2px;
-    --a2x: 355px;
-    --a2y: -14px;
-    --bx: 355px;
-    --by: 166px;
+    --a1x: 347px;
+    --a1y: 13px;
+    --a2x: 351px;
+    --a2y: -126px;
+    --bx: 351px;
+    --by: 160px;
+    --cx: 351px;
+    --cy: 18px;
   }
   .ss-source {
-    top: 110px;
+    left: 16px;
+    top: 116px;
     width: 250px;
-    height: 220px;
+    height: 150px;
+  }
+  /* Two more windows peeking out behind Chrome, so "browsers" reads as a plural. */
+  .ss-behind {
+    display: block;
+    width: 250px;
+    height: 150px;
+  }
+  .ss-behind-1 {
+    left: 36px;
+    top: 100px;
+    --z: -20px;
+  }
+  .ss-behind-2 {
+    left: 56px;
+    top: 84px;
+    --z: -40px;
   }
   .ss-acct {
     left: 355px;
@@ -316,21 +350,36 @@
     left: 710px;
     top: 0;
     width: 250px;
-    height: 224px;
+    height: 140px;
+  }
+  .ss-edge {
+    display: block;
+    left: 710px;
+    top: 148px;
+    width: 250px;
+    height: 140px;
   }
   .ss-phone {
     left: 710px;
-    top: 240px;
+    top: 296px;
     width: 250px;
-    height: 200px;
+    height: 144px;
   }
   .ss-card-a {
-    left: 12px;
+    left: 28px;
     top: 162px;
   }
   .ss-card-b {
-    left: 367px;
-    top: 164px;
+    left: 375px;
+    top: 176px;
+  }
+  .ss-card-c {
+    display: block;
+    left: 375px;
+    top: 176px;
+  }
+  .ss-line-c {
+    display: block;
   }
   .ss-palette {
     left: 300px;
