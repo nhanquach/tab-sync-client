@@ -1,20 +1,13 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  Archive,
   ArrowRight,
   ArrowUpRight,
-  Bookmark,
   ChevronDown,
   HardDriveDownload,
   KeyRound,
-  Layers,
-  Search,
-  Settings,
   ShieldCheck,
-  StickyNote,
   Trash2,
-  X,
 } from "lucide-react";
 
 import { ROUTES } from "../routes";
@@ -23,7 +16,6 @@ import Backdrop from "../components/Backdrop";
 import SyncStage from "../components/landing/SyncStage";
 import LogoWithTabSync from "../components/LogoWithTabSync";
 import { BROWSERS, BrowserMark } from "../components/BrowserMark";
-import { DeviceChip, DevicePill } from "../components/DeviceIcon";
 import { cn } from "@/lib/utils";
 
 const CHROME_STORE_URL =
@@ -46,10 +38,10 @@ const PREVIEW_DEVICES: PreviewDevice[] = [
     name: "Work MacBook",
     browser: "Chrome",
     tabs: [
-      { title: "Supabase Row Level Security Guide", domain: "supabase.com", ago: "12m" },
-      { title: "PR #142 — Cross-browser sync queue", domain: "github.com", ago: "1h" },
-      { title: "Q4 Architecture RFC", domain: "notion.so", ago: "3h" },
-      { title: "Figma — Landing v3", domain: "figma.com", ago: "4h" },
+      { title: "Thai green curry, weeknight version", domain: "seriouseats.com", ago: "12m" },
+      { title: "Flights to Lisbon — March", domain: "kayak.com", ago: "1h" },
+      { title: "Q3 budget spreadsheet", domain: "docs.google.com", ago: "3h" },
+      { title: "Standing desk, 140cm", domain: "ikea.com", ago: "4h" },
     ],
   },
   {
@@ -57,9 +49,9 @@ const PREVIEW_DEVICES: PreviewDevice[] = [
     name: "Home Desktop",
     browser: "Firefox",
     tabs: [
-      { title: "MDN WebExtensions Permissions API", domain: "developer.mozilla.org", ago: "5h" },
-      { title: "Tailwind CSS Glassmorphism Patterns", domain: "tailwindcss.com", ago: "1d" },
-      { title: "Firefox Add-ons review queue", domain: "addons.mozilla.org", ago: "1d" },
+      { title: "Train times to see Mum", domain: "thetrainline.com", ago: "5h" },
+      { title: "How to prune a fig tree", domain: "rhs.org.uk", ago: "1d" },
+      { title: "Flat-pack wardrobe, 2 doors", domain: "ikea.com", ago: "1d" },
     ],
   },
   {
@@ -67,18 +59,18 @@ const PREVIEW_DEVICES: PreviewDevice[] = [
     name: "Work PC",
     browser: "Edge",
     tabs: [
-      { title: "Vercel deployment logs", domain: "vercel.com", ago: "20m" },
-      { title: "Linear — Sync queue RFC", domain: "linear.app", ago: "2h" },
-      { title: "Edge extension policies", domain: "learn.microsoft.com", ago: "6h" },
+      { title: "Expense claim — February", domain: "expensify.com", ago: "20m" },
+      { title: "Team offsite, shortlist", domain: "airbnb.com", ago: "2h" },
+      { title: "Invoice template", domain: "canva.com", ago: "6h" },
     ],
   },
   {
     id: "phone",
-    name: "iPhone",
+    name: "Phone",
     browser: "Web app",
     tabs: [
-      { title: "Stripe pricing update", domain: "stripe.com", ago: "8m" },
-      { title: "Read later — CSS :has()", domain: "web.dev", ago: "9h" },
+      { title: "Shoes for the marathon", domain: "runnersneed.com", ago: "8m" },
+      { title: "Read later — a long piece on sleep", domain: "theguardian.com", ago: "9h" },
     ],
   },
 ];
@@ -93,14 +85,6 @@ const FIELD_ROTATIONS = [-1.2, 0.7, -0.4, 1.1, -0.8, 0.3, 1.2, -0.5, 0.9, -1, 0.
 // starts its own copy of the loop a little later than the last.
 const FIELD_STREAM = [...FIELD_TABS, ...FIELD_TABS];
 const STREAM_PERIOD = 18;
-
-const PREVIEW_VIEWS = [
-  { id: "open", label: "Open tabs", icon: Layers },
-  { id: "archived", label: "Archived", icon: Archive },
-  { id: "notes", label: "Notes", icon: StickyNote },
-  { id: "bookmarks", label: "Bookmarks", icon: Bookmark },
-  { id: "settings", label: "Settings", icon: Settings },
-];
 
 const PRIVACY_ROWS = [
   {
@@ -154,22 +138,6 @@ const FAQ_ITEMS = [
 
 const SUPPORTED = "Chrome · Edge · Brave · Opera · Firefox · iOS · Android";
 
-const highlightMatch = (text: string, query: string): React.ReactNode => {
-  if (!query) return text;
-  const index = text.toLowerCase().indexOf(query);
-  if (index === -1) return text;
-
-  return (
-    <>
-      {text.slice(0, index)}
-      <mark className="rounded-sm bg-primary px-0.5 text-primary-foreground">
-        {text.slice(index, index + query.length)}
-      </mark>
-      {text.slice(index + query.length)}
-    </>
-  );
-};
-
 /** Neutral icon tile: same 28px shape as .icon-tile, without the per-item hue. */
 const IconTile: React.FC<{ icon: React.ElementType; className?: string }> = ({ icon: Icon, className }) => (
   <span
@@ -193,25 +161,7 @@ const Landing: React.FC = () => {
     ? { label: "Add to Firefox", href: FIREFOX_STORE_URL, otherLabel: "Chrome, Edge, Brave & Opera", otherHref: CHROME_STORE_URL }
     : { label: "Add to Chrome", href: CHROME_STORE_URL, otherLabel: "Firefox Add-ons", otherHref: FIREFOX_STORE_URL };
 
-  const [previewQuery, setPreviewQuery] = useState("");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-
-  const normalizedQuery = previewQuery.trim().toLowerCase();
-
-  const filteredDevices = useMemo(() => {
-    if (!normalizedQuery) return PREVIEW_DEVICES;
-    return PREVIEW_DEVICES.map((device) => ({
-      ...device,
-      tabs: device.tabs.filter(
-        (tab) =>
-          tab.title.toLowerCase().includes(normalizedQuery) ||
-          tab.domain.toLowerCase().includes(normalizedQuery) ||
-          device.name.toLowerCase().includes(normalizedQuery)
-      ),
-    })).filter((device) => device.tabs.length > 0);
-  }, [normalizedQuery]);
-
-  const tabTotal = filteredDevices.reduce((sum, device) => sum + device.tabs.length, 0);
 
   return (
     <div className="relative isolate min-h-screen text-foreground">
@@ -401,150 +351,6 @@ const Landing: React.FC = () => {
                 .
               </p>
             </div>
-          </div>
-        </section>
-
-        {/* The app, at landing scale */}
-        <section className="mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6 md:pt-10">
-          <h2 className="section-label">The app</h2>
-
-          <div className="glass-strong mt-6 overflow-hidden rounded-2xl">
-            <div className="grid lg:grid-cols-[216px_minmax(0,1fr)]">
-              {/* Sidebar, same language as Home */}
-              <aside className="border-b border-border p-3 lg:border-b-0 lg:border-r">
-                <div className="hidden items-center justify-between px-1 pb-3 lg:flex">
-                  <LogoWithTabSync className="text-sm" markClassName="h-6 w-6 rounded-[7px]" />
-                  <span className="kbd" aria-hidden>⌘K</span>
-                </div>
-
-                <div className="hidden space-y-0.5 lg:block">
-                  {PREVIEW_VIEWS.map((view, index) => {
-                    const Icon = view.icon;
-                    const active = index === 0;
-                    return (
-                      <div key={view.id} className={cn("nav-item", active && "nav-item-active")}>
-                        <Icon className="h-4 w-4 shrink-0" aria-hidden />
-                        <span className="min-w-0 flex-1 truncate">{view.label}</span>
-                        {active && (
-                          <span className="rounded-md bg-primary px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-primary-foreground">
-                            {tabTotal}
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <p className="section-label px-1 lg:mt-4">Devices</p>
-                <div className="mt-1 space-y-0.5">
-                  {PREVIEW_DEVICES.map((device) => {
-                    const dim = normalizedQuery !== "" && !filteredDevices.some((d) => d.id === device.id);
-                    return (
-                      <div
-                        key={device.id}
-                        className={cn("row h-8 text-xs transition-opacity", dim && "opacity-40")}
-                      >
-                        <DeviceChip name={device.name} size="sm" />
-                        <span className="min-w-0 flex-1 truncate">{device.name}</span>
-                        <DevicePill name={device.name}>
-                          {filteredDevices.find((d) => d.id === device.id)?.tabs.length ?? 0}
-                        </DevicePill>
-                      </div>
-                    );
-                  })}
-                </div>
-              </aside>
-
-              {/* Tabs view */}
-              <div className="min-w-0 p-3 sm:p-4">
-                <div className="flex items-center gap-2">
-                  <div className="focus-ring flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-border bg-card/80 px-2.5">
-                    <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-                    <input
-                      type="text"
-                      value={previewQuery}
-                      onChange={(event) => setPreviewQuery(event.target.value)}
-                      placeholder="Search tabs, domains and notes"
-                      aria-label="Filter preview tabs and notes"
-                      className="min-w-0 flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
-                    />
-                    {previewQuery ? (
-                      <button
-                        type="button"
-                        onClick={() => setPreviewQuery("")}
-                        aria-label="Clear preview search"
-                        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground"
-                      >
-                        <X className="h-3.5 w-3.5" aria-hidden />
-                      </button>
-                    ) : null}
-                  </div>
-                  <span className="hidden shrink-0 items-center gap-1.5 text-[11px] text-muted-foreground sm:inline-flex">
-                    <span className="h-1.5 w-1.5 rounded-full bg-primary-ink" aria-hidden />
-                    synced just now
-                  </span>
-                </div>
-
-                {filteredDevices.length === 0 ? (
-                  <div className="mt-3 rounded-xl border border-dashed border-border px-4 py-10 text-center">
-                    <p className="text-xs text-muted-foreground">
-                      Nothing matches &ldquo;{previewQuery}&rdquo;.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setPreviewQuery("")}
-                      className="mt-2 text-xs font-medium text-primary-ink underline-offset-4 hover:underline"
-                    >
-                      Clear search
-                    </button>
-                  </div>
-                ) : (
-                  filteredDevices.map((device) => (
-                    <div key={device.id} className="mt-4">
-                      <div className="mb-2 flex items-center gap-2 px-0.5">
-                        <DeviceChip name={device.name} />
-                        <span className="min-w-0 flex-1 truncate text-xs font-semibold">
-                          {highlightMatch(device.name, normalizedQuery)}
-                        </span>
-                        <span className="shrink-0 text-[11px] text-muted-foreground">
-                          {device.browser}
-                        </span>
-                        <DevicePill name={device.name}>{device.tabs.length}</DevicePill>
-                      </div>
-
-                      <div className="grid gap-2 sm:grid-cols-2">
-                        {device.tabs.map((tab) => (
-                          <div
-                            key={tab.title}
-                            className="glass flex min-w-0 flex-col gap-1.5 rounded-xl p-3 transition-colors hover:bg-accent/60"
-                          >
-                            <div className="flex min-w-0 items-center gap-2">
-                              <span
-                                className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary-ink/70"
-                                aria-hidden
-                              />
-                              <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-                                {highlightMatch(tab.domain, normalizedQuery)}
-                              </span>
-                              <span className="shrink-0 text-[11px] text-muted-foreground">
-                                {tab.ago}
-                              </span>
-                            </div>
-                            <p className="line-clamp-2 min-w-0 text-sm font-medium leading-snug">
-                              {highlightMatch(tab.title, normalizedQuery)}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-3 flex text-[11px] text-muted-foreground sm:justify-end">
-            <p className="shrink-0">{SUPPORTED}</p>
           </div>
         </section>
 

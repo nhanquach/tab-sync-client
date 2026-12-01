@@ -82,11 +82,11 @@ const TabCard: React.FC<{ className: string }> = ({ className }) => (
   <div className={`ss-card ${className} rounded-xl border bg-card p-2`}>
     <div className="flex items-center gap-1.5">
       <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary-ink/70" aria-hidden />
-      <span className="min-w-0 flex-1 truncate text-[10px] text-muted-foreground">supabase.com</span>
+      <span className="min-w-0 flex-1 truncate text-[10px] text-muted-foreground">kayak.com</span>
       <span className="shrink-0 text-[9px] text-muted-foreground/70">12m</span>
     </div>
     <p className="mt-1 line-clamp-2 text-[11px] font-medium leading-snug">
-      Supabase Row Level Security Guide
+      Flights to Lisbon — March
     </p>
   </div>
 );
@@ -103,10 +103,10 @@ const SyncStage: React.FC = () => {
           <p className="section-label hidden sm:block">How it works</p>
 
           {[
-            ["Figma — Landing v3", "-left-24 top-[18%]", "4s", "-70px"],
-            ["Read later — CSS :has()", "-right-20 top-[30%]", "6s", "50px"],
-            ["Linear — Sync queue RFC", "-left-16 bottom-[14%]", "5s", "-40px"],
-            ["Stripe pricing update", "-right-24 bottom-[20%]", "7s", "60px"],
+            ["Thai green curry, weeknight version", "-left-24 top-[18%]", "4s", "-70px"],
+            ["Read later — a long piece on sleep", "-right-20 top-[30%]", "6s", "50px"],
+            ["Q3 budget spreadsheet", "-left-16 bottom-[14%]", "5s", "-40px"],
+            ["Standing desk, 140cm", "-right-24 bottom-[20%]", "7s", "60px"],
           ].map(([title, position, drift, parallax]) => (
             <div
               key={title}
@@ -158,7 +158,7 @@ const SyncStage: React.FC = () => {
                 device="Work MacBook"
                 count={4}
                 mark={<BrowserMark browser={chrome} className="h-3 w-3" />}
-                rows={["Figma — Landing v3", "PR #142 — Sync queue"]}
+                rows={["Standing desk, 140cm", "Q3 budget spreadsheet"]}
               />
 
               <div className="ss-slab ss-acct flex flex-col px-2.5 py-2">
@@ -192,7 +192,7 @@ const SyncStage: React.FC = () => {
                 device="Home Desktop"
                 count={5}
                 mark={<BrowserMark browser={firefox} className="h-3 w-3" />}
-                rows={["MDN — permissions API", "Tailwind glass patterns"]}
+                rows={["Train times to see Mum", "How to prune a fig tree"]}
               />
 
               <Slab
@@ -201,7 +201,7 @@ const SyncStage: React.FC = () => {
                 device="Phone"
                 count={4}
                 mark={<Smartphone className="h-3 w-3 text-muted-foreground" aria-hidden />}
-                rows={["Stripe pricing update", "web.dev — CSS :has()"]}
+                rows={["Shoes for the marathon", "A long piece on sleep"]}
               />
 
               <svg className="ss-lines ss-lines-m" viewBox="0 0 320 460" aria-hidden>
@@ -228,12 +228,12 @@ const SyncStage: React.FC = () => {
               <div className="ss-palette glass-strong rounded-xl p-1.5">
                 <div className="flex items-center gap-1.5 rounded-lg border border-primary-ink/40 bg-card px-2 py-1.5">
                   <span className="text-[10px] text-muted-foreground">⌘K</span>
-                  <span className="text-[10px] text-muted-foreground/70">supabase</span>
+                  <span className="text-[10px] text-muted-foreground/70">lisbon</span>
                 </div>
                 <div className="mt-1 space-y-0.5">
                   {[
-                    ["Work MacBook", "Supabase Row Level Security"],
-                    ["Phone", "Supabase pricing"],
+                    ["Work MacBook", "Flights to Lisbon — March"],
+                    ["Phone", "Shoes for the marathon"],
                   ].map(([device, title], i) => (
                     <div
                       key={title}
