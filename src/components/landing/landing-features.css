@@ -1,3 +1,12 @@
+/* backdrop-filter over content that moves every scroll frame means the backdrop is
+   re-blurred per frame — the single biggest cost in these two scenes. Same tint, no blur. */
+.fs-root .glass,
+.fs-root .glass-strong {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: hsl(var(--card) / 0.94);
+}
+
 /*
  * Landing, second half: "everything else".
  *

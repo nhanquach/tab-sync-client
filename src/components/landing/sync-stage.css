@@ -1,3 +1,12 @@
+/* backdrop-filter over content that moves every scroll frame means the backdrop is
+   re-blurred per frame — the single biggest cost in these two scenes. Same tint, no blur. */
+.ss-root .glass,
+.ss-root .glass-strong {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: hsl(var(--card) / 0.94);
+}
+
 /*
  * Scroll-driven sync scene. The hook writes --p (0..1) on .ss-root; everything below is
  * pure CSS maths on it. Four beats map to --t1..--t4 (each 0..1 inside its window):

@@ -3,6 +3,17 @@
 @tailwind utilities;
 
 /*
+ * The scroll hook writes --p on a scene root and dozens of descendants read it. Registering
+ * it as a number lets the engine keep it as a parsed value instead of re-parsing a string in
+ * every rule, every frame. Initial value matters: unregistered it serialised as "" at load.
+ */
+@property --p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/*
  * Quiet glass palette, shared with the browser extension (src/ui/styles/tailwind.css there):
  * near-neutral grey with a barely-there static tint (see Backdrop.tsx) under mostly opaque
  * frosted surfaces, one pastel teal signature (#A3E0D2 light) with deep-teal ink text on it,
@@ -327,13 +338,20 @@
     -webkit-backdrop-filter: blur(20px) saturate(115%);
     backdrop-filter: blur(20px) saturate(115%);
   }
-  /* Sticky bars and the sidebar: full-bleed frosted, content blurs underneath. */
+  /* Sticky bars and the sidebar: full-bleed frosted, content blurs underneath.
+     Landing note: a full-width backdrop-filter bar above a pinned 3D scene re-blurs the
+     whole strip every scroll frame — the main cost when scrolling with a mouse. Only blur
+     it while it actually overlaps scrolling content with translucency underneath. */
   .glass-bar {
     background-color: hsl(var(--glass-tint) / var(--glass-bar-a));
     border-width: 0;
     box-shadow: none;
     -webkit-backdrop-filter: blur(20px) saturate(115%);
     backdrop-filter: blur(20px) saturate(115%);
+  }
+  body:has(.ss-root) .glass-bar {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   /* Sticky page toolbar inside the content column: the page colour, frosted, so it blends
      with the backdrop instead of reading as a white block. */
@@ -375,6 +393,9 @@
     filter: blur(96px);
     opacity: var(--blob-a);
     pointer-events: none;
+    /* Raster once, then reuse: the blur is huge and the blobs never change. */
+    will-change: filter;
+    transform: translateZ(0);
   }
 
   .kbd {
