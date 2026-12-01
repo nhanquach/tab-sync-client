@@ -386,7 +386,7 @@ export const FeatureBento: React.FC = () => {
           </p>
           <div className="mt-auto flex items-end gap-3">
             <span className="fb-qr" aria-hidden>
-              <QRCode width={34} height={34} />
+              <QRCode width={66} height={66} />
             </span>
             <span className="text-[10px] text-muted-foreground">iOS · Android</span>
           </div>

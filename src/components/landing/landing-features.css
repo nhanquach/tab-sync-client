@@ -409,6 +409,11 @@
   border-radius: 3px;
   padding: 2px;
 }
+/* 66px over a 264 viewBox is exactly 0.25, so each 8-unit module lands on 2 whole pixels.
+   Anything finer and the code renders as grey texture instead of modules. */
+.fb-qr svg {
+  shape-rendering: crispEdges;
+}
 /* One soft scan sweep instead of pulsing every module. */
 .fb-tile[data-in="true"] .fb-qr {
   animation: lf-scan 3.2s ease-in-out infinite;
