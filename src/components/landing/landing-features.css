@@ -402,16 +402,12 @@
 /* QR block. */
 .fb-qr {
   display: block;
-  width: 46px;
-  height: 46px;
-  border-radius: 3px;
-  overflow: hidden;
-  /* A code is read on white, in both themes. */
-  background: #ffffff;
-  box-shadow: 0 0 0 1px hsl(var(--border));
+  /* Slightly tighter than the Settings version: a marketing tile, not a dialog. */
+  font-size: 0;
 }
-.fb-qr svg {
-  display: block;
+.fb-qr > div > div {
+  border-radius: 3px;
+  padding: 2px;
 }
 /* One soft scan sweep instead of pulsing every module. */
 .fb-tile[data-in="true"] .fb-qr {
