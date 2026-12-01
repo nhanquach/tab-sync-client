@@ -100,6 +100,23 @@ const SyncStage: React.FC = () => {
 
       <div ref={ref} className="ss-root">
         <div className="ss-pin">
+          <p className="section-label hidden sm:block">How it works</p>
+
+          {[
+            ["Figma — Landing v3", "-left-24 top-[18%]", "4s"],
+            ["Read later — CSS :has()", "-right-20 top-[30%]", "6s"],
+            ["Linear — Sync queue RFC", "-left-16 bottom-[14%]", "5s"],
+            ["Stripe pricing update", "-right-24 bottom-[20%]", "7s"],
+          ].map(([title, position, drift]) => (
+            <div key={title} className={`ss-ghost tab-drift ${position}`} style={{ animationDuration: drift }}>
+              <div className="rounded-xl border border-border bg-card p-2.5">
+                <p className="line-clamp-2 text-[11px] font-medium leading-snug text-foreground/80">
+                  {title}
+                </p>
+              </div>
+            </div>
+          ))}
+
           <div className="ss-captions" aria-live="polite">
             {CAPTIONS.map((caption) => (
               <div
@@ -172,8 +189,8 @@ const SyncStage: React.FC = () => {
 
               <Slab
                 className="ss-phone"
-                title="iPhone"
-                device="iPhone"
+                title="Phone"
+                device="Phone"
                 count={4}
                 mark={<Smartphone className="h-3 w-3 text-muted-foreground" aria-hidden />}
                 rows={["Stripe pricing update", "web.dev — CSS :has()"]}
@@ -208,7 +225,7 @@ const SyncStage: React.FC = () => {
                 <div className="mt-1 space-y-0.5">
                   {[
                     ["Work MacBook", "Supabase Row Level Security"],
-                    ["iPhone", "Supabase pricing"],
+                    ["Phone", "Supabase pricing"],
                   ].map(([device, title], i) => (
                     <div
                       key={title}
@@ -229,6 +246,25 @@ const SyncStage: React.FC = () => {
                 </div>
               </div>
             </div>
+          </div>
+
+          <p className="ss-late mt-1 hidden max-w-[46ch] xs:block text-center text-[11px] leading-relaxed text-muted-foreground sm:block sm:text-xs">
+            Cookies, passwords and page contents never leave the browser that owns them.
+          </p>
+
+          <div className="ss-foot items-center gap-2 text-[11px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              {BROWSERS.map((browser) => (
+                <span
+                  key={browser.id}
+                  title={browser.label}
+                  className="glass inline-flex h-5 w-5 items-center justify-center rounded-[6px]"
+                >
+                  <BrowserMark browser={browser} className="h-3 w-3" />
+                </span>
+              ))}
+            </span>
+            <span>plus any phone, through the web app</span>
           </div>
         </div>
       </div>

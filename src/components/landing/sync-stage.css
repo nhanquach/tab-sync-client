@@ -20,7 +20,11 @@
   --a2y: 196px;
   --bx: 83px;
   --by: 196px;
-  height: 420vh;
+  --t1: clamp(0, calc((var(--p) - 0.04) / 0.18), 1);
+  --t2: clamp(0, calc((var(--p) - 0.25) / 0.23), 1);
+  --t3: clamp(0, calc((var(--p) - 0.52) / 0.24), 1);
+  --t4: clamp(0, calc((var(--p) - 0.8) / 0.15), 1);
+  height: 340vh;
 }
 
 .ss-pin {
@@ -32,8 +36,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
-  padding: 4rem 1rem 0;
+  gap: 0.75rem;
+  padding: 3.5rem 1rem 0.75rem;
   overflow: hidden;
 }
 
@@ -70,10 +74,6 @@
   perspective: 1400px;
 }
 .ss-world {
-  --t1: clamp(0, calc((var(--p) - 0.04) / 0.18), 1);
-  --t2: clamp(0, calc((var(--p) - 0.25) / 0.23), 1);
-  --t3: clamp(0, calc((var(--p) - 0.52) / 0.24), 1);
-  --t4: clamp(0, calc((var(--p) - 0.8) / 0.15), 1);
   position: relative;
   width: 100%;
   height: 100%;
@@ -198,7 +198,42 @@
   pointer-events: none;
 }
 
+/* Short viewports: the vertical scene is tall, so the closing lines step aside. */
+@media (max-height: 739px) {
+  .ss-pin .ss-late {
+    display: none;
+  }
+}
+
+/* The supported-browser strip only earns its space on a tall viewport. */
+.ss-foot {
+  display: none;
+}
+@media (min-width: 640px) and (min-height: 780px) {
+  .ss-foot {
+    display: flex;
+  }
+}
+
+/* Ghost tabs behind the scene: the hero's tab field, kept faint, so the stage sits inside the
+   same world instead of floating on empty page. Depth only, never read. */
+.ss-ghost {
+  display: none;
+  position: absolute;
+  width: 190px;
+  opacity: calc(0.55 - var(--t4) * 0.45);
+  filter: blur(1.25px);
+  pointer-events: none;
+}
+/* The privacy line only appears with the last beat, where the scene goes quiet. */
+.ss-late {
+  opacity: var(--t4);
+}
+
 @media (min-width: 1024px) {
+  .ss-ghost {
+    display: block;
+  }
   .ss-root {
     --W: 960px;
     --H: 440px;
