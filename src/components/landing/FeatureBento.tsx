@@ -74,9 +74,9 @@ const Captions: React.FC = () => (
           <span className="icon-tile" style={asVars({ "--hue": 172 })} aria-hidden>
             <beat.icon className="h-3.5 w-3.5" />
           </span>
-          <p className="text-sm font-semibold leading-tight tracking-[-0.01em] sm:text-lg">{beat.title}</p>
+          <p className="text-sm font-semibold leading-tight tracking-[-0.01em] sm:text-xl lg:text-2xl">{beat.title}</p>
         </div>
-        <p className="mt-1.5 max-w-[46ch] text-xs leading-relaxed text-muted-foreground sm:text-sm">
+        <p className="mt-2 max-w-[42ch] text-xs leading-relaxed text-muted-foreground sm:text-[15px]">
           {beat.body}
         </p>
       </div>
@@ -158,6 +158,7 @@ const WindowMock: React.FC = () => (
             ["Refund form — order 8812", "Work PC · 2h"],
             ["Lisbon — where to eat", "Home Desktop · 6h"],
             ["Sofa measurements", "Phone · 1d"],
+            ["House insurance renewal", "Work PC · 2d"],
             ["Bike service — March", "Work MacBook · 3d"],
           ].map(([title, meta], i) => (
             <div
@@ -280,7 +281,7 @@ export const FeatureBento: React.FC = () => {
   const ref = useInView<HTMLDivElement>();
 
   return (
-    <section className="mx-auto max-w-6xl px-4 pb-4 pt-2 sm:px-6">
+    <section className="mx-auto max-w-[80rem] px-4 pb-4 pt-2 sm:px-6 lg:px-8">
       <div ref={ref} className="fb-grid">
         <div className="fb-tile fb-wide" style={asVars({ "--d": "0ms" })}>
           <div className="flex items-center gap-2">

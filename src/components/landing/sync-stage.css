@@ -302,6 +302,29 @@
   opacity: var(--t4);
 }
 
+/* The scene is drawn in fixed pixels, so on a tall, wide window it reads small: zoom it up with
+   the viewport instead of leaving a band of empty page either side. */
+@media (min-width: 1024px) and (min-height: 820px) {
+  .ss-persp {
+    zoom: 1.06;
+  }
+}
+@media (min-width: 1280px) and (min-height: 880px) {
+  .ss-persp {
+    zoom: 1.12;
+  }
+}
+@media (min-width: 1500px) and (min-height: 940px) {
+  .ss-persp {
+    zoom: 1.2;
+  }
+}
+@media (min-width: 1750px) and (min-height: 1040px) {
+  .ss-persp {
+    zoom: 1.28;
+  }
+}
+
 @media (min-width: 1024px) {
   .ss-ghost {
     display: block;

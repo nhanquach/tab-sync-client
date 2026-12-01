@@ -47,7 +47,7 @@
   display: grid;
   gap: 1.5rem;
   width: 100%;
-  max-width: 72rem;
+  max-width: 80rem;
   margin: 0 auto;
 }
 
@@ -78,14 +78,14 @@
   transform-origin: 50% 100%;
   display: grid;
   grid-template-columns: 1fr;
-  min-height: 320px;
+  min-height: 380px;
 }
 .fs-side {
   display: none;
 }
 .fs-pane-wrap {
   position: relative;
-  min-height: 320px;
+  min-height: 380px;
 }
 .fs-pane {
   position: absolute;
@@ -105,10 +105,10 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  height: 1.75rem;
+  height: 2rem;
   padding: 0 0.5rem;
   border-radius: 0.5rem;
-  font-size: 11px;
+  font-size: 12px;
   color: hsl(var(--muted-foreground));
 }
 .fs-navrow::before {
@@ -137,7 +137,7 @@
   left: 1.25rem;
   right: 1.25rem;
   top: 1.5rem;
-  max-width: 360px;
+  max-width: 400px;
   border-radius: 0.75rem;
   border: 1px solid var(--glass-border);
   background: hsl(var(--card));
@@ -180,13 +180,13 @@
     padding: 4.5rem 2rem 2rem;
   }
   .fs-grid {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.65fr);
     align-items: center;
-    gap: 2.5rem;
+    gap: 3rem;
   }
   .fs-caps {
     display: grid;
-    min-height: 9rem;
+    min-height: 11rem;
   }
   .fs-cap {
     grid-area: 1 / 1;
@@ -196,19 +196,36 @@
     pointer-events: none;
   }
   .fs-window {
-    grid-template-columns: 148px minmax(0, 1fr);
-    min-height: 340px;
+    grid-template-columns: 168px minmax(0, 1fr);
+    /* The window, not empty space, fills the pin: 64vh of window under a 100vh caption column. */
+    height: min(70vh, 700px);
+    min-height: 420px;
   }
   .fs-side {
     display: block;
     border-right: 1px solid hsl(var(--border));
-    padding: 0.5rem;
+    padding: 0.625rem 0.5rem;
   }
   .fs-pane-wrap {
     min-height: 0;
   }
   .fs-pane {
-    padding: 0.875rem;
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.25rem;
+  }
+  /* Rows spread down the taller window instead of clumping at the top. */
+  .fs-pane > .space-y-1,
+  .fs-pane > .mt-2 {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 0.375rem;
+  }
+  .fs-pane > .space-y-1 > *,
+  .fs-pane > .mt-2 > * {
+    flex: none;
   }
   .fs-window {
     transform: perspective(1400px) rotateX(4deg) rotateY(-6deg);
@@ -224,6 +241,9 @@
     position: static;
     height: auto;
     padding: 1.5rem 1rem 2.5rem;
+  }
+  .fs-window {
+    min-height: 440px;
   }
   .fs-window {
     display: none;
@@ -434,9 +454,6 @@
     position: relative !important;
     opacity: 1;
     transform: none;
-  }
-  .fs-pane-wrap {
-    min-height: 0;
   }
   .fs-cap {
     opacity: 1;
