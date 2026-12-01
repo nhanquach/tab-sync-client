@@ -4,7 +4,8 @@
  *   t1 lift a tab off the source   t2 travel into the account
  *   t3 fan out to other devices    t4 flatten, dim, show ⌘K
  * Geometry is a fixed-size "world": vertical on phones, horizontal from 1024px.
- * Motion is linear in scroll (ponytail: add easing per beat if it feels mechanical).
+ * Each beat is eased with smoothstep (--e1..--e4) so nothing starts or stops abruptly, and the
+ * camera drifts a couple of degrees while the tab travels.
  */
 .ss-root {
   --p: 0;
@@ -24,6 +25,11 @@
   --t2: clamp(0, calc((var(--p) - 0.25) / 0.23), 1);
   --t3: clamp(0, calc((var(--p) - 0.52) / 0.24), 1);
   --t4: clamp(0, calc((var(--p) - 0.8) / 0.15), 1);
+  /* smoothstep: same ends, no abrupt starts or stops */
+  --e1: calc(var(--t1) * var(--t1) * (3 - 2 * var(--t1)));
+  --e2: calc(var(--t2) * var(--t2) * (3 - 2 * var(--t2)));
+  --e3: calc(var(--t3) * var(--t3) * (3 - 2 * var(--t3)));
+  --e4: calc(var(--t4) * var(--t4) * (3 - 2 * var(--t4)));
   height: 340vh;
 }
 
@@ -58,10 +64,11 @@
 .ss-cap {
   grid-area: 1 / 1;
   opacity: var(--on);
+  transform: translateY(calc((1 - var(--on)) * 8px));
 }
 .ss-dot {
   height: 6px;
-  width: 6px;
+  width: calc(6px + var(--on) * 14px);
   border-radius: 9999px;
   background: hsl(var(--primary-ink));
   opacity: calc(0.25 + 0.75 * var(--on));
@@ -78,7 +85,8 @@
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transform: rotateX(calc(var(--rx) * (1 - var(--t4)))) rotateY(calc(var(--ry) * (1 - var(--t4))));
+  transform: rotateX(calc(var(--rx) * (1 - var(--e4)) - var(--e2) * 1.5deg + var(--e3) * 1deg))
+    rotateY(calc(var(--ry) * (1 - var(--e4)) + var(--e2) * 3deg - var(--e3) * 2deg));
 }
 
 /* Slabs: device windows and the account plane. --k lights the edge while a tab is "in" it. */
@@ -92,10 +100,11 @@
     0 1px 2px hsl(var(--shadow-color) / 0.06),
     0 0 0 calc(var(--k) * 2px) hsl(var(--primary-ink) / calc(var(--k) * 0.5));
   transform: translateZ(var(--z, 0px));
-  opacity: calc(1 - var(--t4) * 0.7);
+  opacity: calc(1 - var(--e4) * 0.7);
 }
 .ss-source {
   --k: calc(var(--t1) * (1 - var(--t2)));
+  --z: 24px;
   left: 0;
   top: 0;
   width: 320px;
@@ -112,6 +121,7 @@
 .ss-ff,
 .ss-phone {
   --k: calc(var(--t3) * (1 - var(--t4)));
+  --z: -30px;
   top: 352px;
   width: 154px;
   height: 108px;
@@ -120,41 +130,72 @@
   left: 0;
 }
 .ss-phone {
+  --z: -70px;
   left: 166px;
 }
 
+/* Soft ground shadow behind the lower slabs: the plane the scene stands on. Kept inside the
+   world's box so nothing hangs off the pinned viewport. */
+.ss-floor {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: 0;
+  height: 44%;
+  background: radial-gradient(52% 58% at 50% 62%, hsl(var(--shadow-color) / 0.16), transparent 72%);
+  transform: translateZ(-90px);
+  opacity: calc(1 - var(--e4) * 0.8);
+  pointer-events: none;
+}
+
+/* Landing pulse: a rim that swells once and dies as the tab settles into the account. */
+.ss-ring {
+  --r: clamp(0, calc((var(--t2) - 0.78) / 0.22), 1);
+  position: absolute;
+  inset: 0;
+  border: 1px solid hsl(var(--primary-ink) / 0.55);
+  border-radius: inherit;
+  opacity: calc(var(--r) * (1 - var(--r)) * 3.6);
+  transform: scale(calc(1 + var(--r) * 0.06));
+  pointer-events: none;
+}
+
 .ss-chip {
-  opacity: clamp(0, calc(var(--t2) * 3 - var(--i)), 1);
-  transform: translateY(calc((1 - clamp(0, calc(var(--t2) * 3 - var(--i)), 1)) * 6px));
+  opacity: clamp(0, calc(var(--e2) * 3 - var(--i)), 1);
+  transform: translateY(calc((1 - clamp(0, calc(var(--e2) * 3 - var(--i)), 1)) * 6px));
 }
 
 /* The tab that travels (A) and its copy (B). */
 .ss-card {
   position: absolute;
   width: var(--cw);
-  box-shadow: 0 calc(var(--t1) * 10px) calc(var(--t1) * 24px) hsl(var(--shadow-color) / 0.16);
+  box-shadow:
+    0 calc(var(--e1) * 6px + 1px) calc(var(--e1) * 18px + 2px) hsl(var(--shadow-color) / calc(0.1 + var(--e1) * 0.1)),
+    0 0 0 1px hsl(var(--shadow-color) / 0.04);
   border-color: hsl(var(--primary-ink) / 0.6) !important;
   will-change: transform;
 }
 .ss-card-a {
   left: 8px;
   top: 40px;
-  opacity: calc(1 - var(--t4) * 0.7);
+  opacity: calc(1 - var(--e4) * 0.7);
   transform: translate3d(
-    calc(var(--t2) * var(--a1x) + var(--t3) * var(--a2x)),
-    calc(var(--t2) * var(--a1y) + var(--t3) * var(--a2y)),
-    calc(var(--t1) * (1 - var(--t3)) * 50px)
-  );
+      calc(var(--e2) * var(--a1x) + var(--e3) * var(--a2x)),
+      calc(var(--e2) * var(--a1y) + var(--e3) * var(--a2y)),
+      calc(var(--e1) * (1 - var(--e3)) * 50px)
+    )
+    scale(calc(1 - var(--e2) * (1 - var(--e2)) * 0.08 - var(--e3) * (1 - var(--e3)) * 0.08));
 }
 .ss-card-b {
   left: 91px;
   top: 196px;
-  opacity: min(clamp(0, calc(var(--t3) * 30), 1), calc(1 - var(--t4) * 0.7));
+  opacity: min(clamp(0, calc(var(--t3) * 30), 1), calc(1 - var(--e4) * 0.7));
   transform: translate3d(
-    calc(var(--t3) * var(--bx)),
-    calc(var(--t3) * var(--by)),
-    calc((1 - var(--t3)) * 50px)
-  );
+      calc(var(--e3) * var(--bx)),
+      calc(var(--e3) * var(--by)),
+      calc((1 - var(--e3)) * 50px)
+    )
+    scale(calc(1 - var(--e3) * (1 - var(--e3)) * 0.08));
 }
 
 .ss-lines {
@@ -163,7 +204,7 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  opacity: calc(1 - var(--t4));
+  opacity: calc(1 - var(--e4));
 }
 .ss-lines-d {
   display: none;
@@ -176,12 +217,13 @@
   stroke-dasharray: 1;
 }
 .ss-line-1 {
-  stroke-dashoffset: calc(1 - var(--t2));
+  stroke-dashoffset: calc(1 - var(--e2));
 }
 .ss-line-2 {
-  stroke-dashoffset: calc(1 - var(--t3));
+  stroke-dashoffset: calc(1 - var(--e3));
 }
 .ss-track {
+  opacity: calc(max(var(--t2) * (1 - var(--e3)), var(--t3) * (1 - var(--e4))));
   fill: none;
   stroke: hsl(var(--muted-foreground) / 0.35);
   stroke-width: 1;
@@ -193,12 +235,23 @@
   left: 10px;
   top: 150px;
   width: 300px;
-  opacity: var(--t4);
-  transform: translate3d(0, calc((1 - var(--t4)) * 24px), 60px);
+  opacity: var(--e4);
+  transform: translate3d(0, calc((1 - var(--e4)) * 24px), 60px);
   pointer-events: none;
 }
 
+/* Rows inside ⌘K arrive one after the other. */
+.ss-pal-late {
+  opacity: clamp(0, calc((var(--t4) - 0.45) / 0.3), 1);
+}
+
 /* Short viewports: the vertical scene is tall, so the closing lines step aside. */
+@media (max-height: 779px) {
+  .ss-pin .section-label {
+    display: none;
+  }
+}
+
 @media (max-height: 739px) {
   .ss-pin .ss-late {
     display: none;
@@ -221,7 +274,8 @@
   display: none;
   position: absolute;
   width: 190px;
-  opacity: calc(0.55 - var(--t4) * 0.45);
+  opacity: calc(0.55 - var(--e4) * 0.45);
+  translate: 0 calc(var(--p) * var(--gs, -60px));
   filter: blur(1.25px);
   pointer-events: none;
 }

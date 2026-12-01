@@ -103,12 +103,16 @@ const SyncStage: React.FC = () => {
           <p className="section-label hidden sm:block">How it works</p>
 
           {[
-            ["Figma — Landing v3", "-left-24 top-[18%]", "4s"],
-            ["Read later — CSS :has()", "-right-20 top-[30%]", "6s"],
-            ["Linear — Sync queue RFC", "-left-16 bottom-[14%]", "5s"],
-            ["Stripe pricing update", "-right-24 bottom-[20%]", "7s"],
-          ].map(([title, position, drift]) => (
-            <div key={title} className={`ss-ghost tab-drift ${position}`} style={{ animationDuration: drift }}>
+            ["Figma — Landing v3", "-left-24 top-[18%]", "4s", "-70px"],
+            ["Read later — CSS :has()", "-right-20 top-[30%]", "6s", "50px"],
+            ["Linear — Sync queue RFC", "-left-16 bottom-[14%]", "5s", "-40px"],
+            ["Stripe pricing update", "-right-24 bottom-[20%]", "7s", "60px"],
+          ].map(([title, position, drift, parallax]) => (
+            <div
+              key={title}
+              className={`ss-ghost tab-drift ${position}`}
+              style={{ animationDuration: drift, "--gs": parallax } as React.CSSProperties}
+            >
               <div className="rounded-xl border border-border bg-card p-2.5">
                 <p className="line-clamp-2 text-[11px] font-medium leading-snug text-foreground/80">
                   {title}
@@ -117,7 +121,7 @@ const SyncStage: React.FC = () => {
             </div>
           ))}
 
-          <div className="ss-captions" aria-live="polite">
+          <div className="ss-captions">
             {CAPTIONS.map((caption) => (
               <div
                 key={caption.title}
@@ -146,6 +150,8 @@ const SyncStage: React.FC = () => {
 
           <div className="ss-persp">
             <div className="ss-world" aria-hidden>
+              <div className="ss-floor" />
+
               <Slab
                 className="ss-source"
                 title="Chrome"
@@ -164,6 +170,8 @@ const SyncStage: React.FC = () => {
                     synced
                   </span>
                 </div>
+                <div className="ss-ring" />
+
                 <div className="mt-2 flex flex-wrap gap-1">
                   {TRAVEL.map((row, i) => (
                     <span
@@ -230,7 +238,7 @@ const SyncStage: React.FC = () => {
                     <div
                       key={title}
                       className={`flex items-center gap-1.5 rounded-md px-1.5 py-1 ${
-                        i === 0 ? "bg-primary/30" : ""
+                        i === 0 ? "bg-primary/30" : "ss-pal-late"
                       }`}
                     >
                       <span
