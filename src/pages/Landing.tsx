@@ -277,45 +277,45 @@ const Landing: React.FC = () => {
         Skip to content
       </a>
 
-      <header className="glass-bar glass-bar-top sticky top-0 z-40">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
-          <div className="flex items-center gap-7">
-            <Link
-              to={ROUTES.LANDING}
-              className="inline-flex rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              aria-label="TabSync home"
-            >
-              <LogoWithTabSync />
-            </Link>
-            <nav
-              aria-label="Primary"
-              className="hidden items-center gap-1 text-[13px] text-muted-foreground md:flex"
-            >
-              {[
-                { href: "#how", label: "How it works" },
-                { href: "#syncs", label: "What syncs" },
-                { href: "#privacy", label: "Privacy" },
-                { href: "#faq", label: "FAQ" },
-              ].map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className="rounded-lg px-2 py-1.5 transition-colors hover:bg-accent/70 hover:text-foreground"
-                >
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-          </div>
+      <header className="sticky top-0 z-40 px-4 py-3 sm:px-6">
+        <div className="relative mx-auto flex h-10 max-w-6xl items-center justify-between gap-2">
+          <Link
+            to={ROUTES.LANDING}
+            className="glass inline-flex h-10 shrink-0 items-center rounded-full px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3"
+            aria-label="TabSync home"
+          >
+            <LogoWithTabSync className="text-[13px]" markClassName="h-6 w-6 rounded-lg" />
+          </Link>
 
-          <div className="flex items-center gap-1.5">
-            <Button variant="ghost" size="sm" asChild>
-              <Link to={ROUTES.SIGN_IN}>Sign in</Link>
-            </Button>
-            <Button size="sm" asChild className="px-3.5">
+          <nav
+            aria-label="Primary"
+            className="glass-bar absolute left-1/2 flex h-10 -translate-x-1/2 items-center gap-0.5 rounded-full px-1.5"
+          >
+            {[
+              { href: "#how", label: "How it works" },
+              { href: "#syncs", label: "What syncs" },
+              { href: "#privacy", label: "Privacy" },
+              { href: "#faq", label: "FAQ" },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="hidden whitespace-nowrap rounded-full px-3 text-xs text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground md:inline-block"
+              >
+                {item.label}
+              </a>
+            ))}
+            <Button size="sm" asChild className="h-8 rounded-full px-3.5 text-xs">
               <Link to={ROUTES.SIGN_UP}>Get started</Link>
             </Button>
-          </div>
+          </nav>
+
+          <Link
+            to={ROUTES.SIGN_IN}
+            className="glass inline-flex h-10 shrink-0 items-center rounded-full px-3.5 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Sign in
+          </Link>
         </div>
       </header>
 
