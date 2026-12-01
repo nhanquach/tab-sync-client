@@ -25,6 +25,15 @@
   --b2: clamp(0, calc((var(--p) - 0.28) / 0.25), 1);
   --b3: clamp(0, calc((var(--p) - 0.53) / 0.25), 1);
   --b4: clamp(0, calc((var(--p) - 0.78) / 0.22), 1);
+  /* One eased step per beat, summed: the stack slides by exactly one screen's worth each time.
+     Crossfading the panes instead would put two blocks of text on the same pixels. */
+  --s1: clamp(0, calc((var(--p) - 0.08) / 0.16), 1);
+  --s2: clamp(0, calc((var(--p) - 0.33) / 0.16), 1);
+  --s3: clamp(0, calc((var(--p) - 0.58) / 0.16), 1);
+  --y: calc(
+    var(--s1) * var(--s1) * (3 - 2 * var(--s1)) + var(--s2) * var(--s2) * (3 - 2 * var(--s2)) +
+      var(--s3) * var(--s3) * (3 - 2 * var(--s3))
+  );
   /* --head runs across the whole first beat instead of the usual 0.04 snap, so ⌘K can travel in. */
   --head: clamp(0, calc(var(--p) / 0.16), 1);
   height: 300vh;
@@ -51,8 +60,13 @@
   margin: 0 auto;
 }
 
-/* Beats list: one card per beat on narrow screens, a crossfading stack on wide ones. */
+/* Narrow screens: one card per beat, stacked. Wide screens: the same track the window uses. */
 .fs-caps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.fs-captrack {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -86,17 +100,34 @@
 .fs-pane-wrap {
   position: relative;
   min-height: 380px;
+  overflow: hidden;
+}
+/* The carousel: all four panes in one column, slid by --y screens. */
+.fs-track {
+  height: 400%;
+  transform: translateY(calc(var(--y, 0) * -25%));
+  will-change: transform;
+}
+.fs-slide {
+  height: 25%;
+  overflow: hidden;
+}
+/* --on: how far this slide has arrived. The effects inside a pane still key off it. */
+.fs-slide:nth-child(1) {
+  --on: var(--head, 0);
+}
+.fs-slide:nth-child(2) {
+  --on: var(--s1, 0);
+}
+.fs-slide:nth-child(3) {
+  --on: var(--s2, 0);
+}
+.fs-slide:nth-child(4) {
+  --on: var(--s3, 0);
 }
 .fs-pane {
-  position: absolute;
-  inset: 0;
+  height: 100%;
   padding: 0.75rem;
-  opacity: var(--on);
-  transform: translateY(calc((1 - var(--on)) * 10px));
-}
-/* Only the first pane takes part in layout, so the box keeps its height. */
-.fs-pane:first-child {
-  position: relative;
 }
 
 /* Sidebar rows inside the window (desktop only). */
@@ -143,7 +174,7 @@
   background: hsl(var(--card));
   box-shadow: 0 12px 30px -18px hsl(var(--shadow-color) / 0.4);
   padding: 0.375rem;
-  opacity: var(--on);
+  opacity: calc(var(--head) * (1 - var(--s1)));
   /* Picks up the downward drop the previous scene ended on: in from above, settling onto the list. */
   transform: translateY(calc((1 - var(--head)) * -96px));
 }
@@ -177,29 +208,38 @@
 
 @media (min-width: 1024px) {
   .fs-pin {
-    padding: 4.5rem 2rem 2rem;
+    padding: clamp(1rem, 5vh, 4.5rem) 2rem clamp(1rem, 4vh, 2rem);
   }
   .fs-grid {
     grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.65fr);
     align-items: center;
-    gap: 3rem;
+    gap: clamp(0.75rem, 2.5vh, 3rem);
   }
   .fs-caps {
-    display: grid;
-    min-height: 11rem;
+    overflow: hidden;
+    /* A definite height, so the 400% track and its -25% steps resolve to one caption each. */
+    height: clamp(8.5rem, 24vh, 17rem);
+  }
+  .fs-captrack {
+    height: 400%;
+    transform: translateY(calc(var(--y, 0) * -25%));
   }
   .fs-cap {
-    grid-area: 1 / 1;
-    align-self: center;
-    opacity: var(--on);
-    transform: translateY(calc((1 - var(--on)) * 10px));
-    pointer-events: none;
+    height: 25%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    padding: 0;
+  }
+  .fs-cap > p {
+    overflow: hidden;
   }
   .fs-window {
     grid-template-columns: 168px minmax(0, 1fr);
-    /* The window, not empty space, fills the pin: 64vh of window under a 100vh caption column. */
-    height: min(70vh, 700px);
-    min-height: 420px;
+    /* The window, not empty space, fills the pin — but never taller than the pin can hold. */
+    height: clamp(280px, 58vh, 680px);
   }
   .fs-side {
     display: block;
@@ -449,11 +489,19 @@
   .fs-window {
     transform: none;
   }
-  /* The panes are absolutely stacked for the scrub; stack them as a list instead. */
-  .fs-pane {
-    position: relative !important;
-    opacity: 1;
+  /* No scrub: lay the carousel out as a plain column. */
+  .fs-track,
+  .fs-captrack {
+    height: auto;
     transform: none;
+  }
+  .fs-slide,
+  .fs-cap {
+    height: auto;
+  }
+  .fs-pane-wrap,
+  .fs-caps {
+    overflow: visible;
   }
   .fs-cap {
     opacity: 1;

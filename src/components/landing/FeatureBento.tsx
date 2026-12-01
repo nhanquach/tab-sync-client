@@ -65,53 +65,12 @@ const NAV = [
 
 const beatStyle = (index: number) => asVars({ "--ca": BEATS[index].ca, "--cb": BEATS[index].cb });
 
-/** Hides the window on narrow screens and lists the beats instead (CSS, not JS). */
-const Captions: React.FC = () => (
-  <div className="fs-caps">
-    {BEATS.map((beat, i) => (
-      <div key={beat.title} className="fs-cap lf-beat" style={beatStyle(i)}>
-        <div className="flex items-center gap-2">
-          <span className="icon-tile" style={asVars({ "--hue": 172 })} aria-hidden>
-            <beat.icon className="h-3.5 w-3.5" />
-          </span>
-          <p className="text-sm font-semibold leading-tight tracking-[-0.01em] sm:text-xl lg:text-2xl">{beat.title}</p>
-        </div>
-        <p className="mt-2 max-w-[42ch] text-xs leading-relaxed text-muted-foreground sm:text-[15px]">
-          {beat.body}
-        </p>
-      </div>
-    ))}
-  </div>
-);
-
-const WindowMock: React.FC = () => (
-  <div className="fs-window" aria-hidden>
-    <div className="fs-side">
-      <div className="mb-2 flex items-center justify-between px-1">
-        <span className="text-[11px] font-semibold">TabSync</span>
-        <span className="kbd">⌘K</span>
-      </div>
-      {NAV.map((row, i) => (
-        <div key={row.label} className="fs-navrow lf-beat" style={beatStyle(i)}>
-          <row.icon className="relative z-10 h-3 w-3 shrink-0" />
-          <span className="relative z-10 min-w-0 flex-1 truncate">{row.label}</span>
-          <span className="relative z-10 tabular-nums opacity-70">{row.count}</span>
-        </div>
-      ))}
-      <p className="section-label mt-3 px-1 text-[9px]">Devices</p>
-      <div className="mt-1 space-y-0.5">
-        {["Work MacBook", "Home Desktop", "Phone"].map((name) => (
-          <div key={name} className="flex items-center gap-1.5 px-1 text-[10px] text-muted-foreground">
-            <span className="h-1 w-1 rounded-full bg-primary-ink/60" />
-            <span className="truncate">{name}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-
-    <div className="fs-pane-wrap">
-      {/* 1. ⌘K over the tab list */}
-      <div className="fs-pane lf-beat" style={beatStyle(0)}>
+/** Each beat's pane. The carousel stacks all four in one column and slides between them. */
+const PANES: { key: string; node: React.ReactNode }[] = [
+  {
+    key: "search",
+    node: (
+      <div className="fs-pane">
         <div className="space-y-1">
           {["Flights to Lisbon — March", "Team offsite, shortlist", "Train times to see Mum"].map((title) => (
             <div key={title} className="flex items-center gap-2 opacity-40">
@@ -146,9 +105,12 @@ const WindowMock: React.FC = () => (
           </div>
         </div>
       </div>
-
-      {/* 2. Archived tabs, one restored */}
-      <div className="fs-pane lf-beat" style={beatStyle(1)}>
+    ),
+  },
+  {
+    key: "archived",
+    node: (
+      <div className="fs-pane">
         <div className="flex items-baseline justify-between">
           <p className="text-[11px] font-semibold">Archived</p>
           <span className="text-[9px] text-muted-foreground">kept 90 days</span>
@@ -158,32 +120,28 @@ const WindowMock: React.FC = () => (
             ["Refund form — order 8812", "Work PC · 2h"],
             ["Lisbon — where to eat", "Home Desktop · 6h"],
             ["Sofa measurements", "Phone · 1d"],
-            ["House insurance renewal", "Work PC · 2d"],
             ["Bike service — March", "Work MacBook · 3d"],
           ].map(([title, meta], i) => (
             <div
               key={title}
-              className={`flex items-center gap-2 rounded-md border border-border px-1.5 py-1 ${
-                i === 1 ? "bg-primary/15" : ""
-              }`}
+              className={`flex items-center gap-2 rounded-md border border-border px-1.5 py-1 ${i === 1 ? "bg-primary/15" : ""}`}
             >
               <span className="h-1 w-1 shrink-0 rounded-full bg-primary-ink/60" />
               <span className="min-w-0 flex-1 truncate text-[10px]">{title}</span>
               <span className="hidden shrink-0 text-[9px] text-muted-foreground sm:inline">{meta}</span>
-              <span
-                className={`fs-press shrink-0 rounded px-1.5 py-0.5 text-[9px] font-semibold ${
-                  i === 1 ? "bg-primary text-primary-foreground" : "text-muted-foreground"
-                }`}
-              >
+              <span className={`shrink-0 rounded px-1.5 py-0.5 text-[9px] font-semibold ${i === 1 ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
                 Restore
               </span>
             </div>
           ))}
         </div>
       </div>
-
-      {/* 3. Notes, Markdown typing itself in */}
-      <div className="fs-pane lf-beat" style={beatStyle(2)}>
+    ),
+  },
+  {
+    key: "notes",
+    node: (
+      <div className="fs-pane">
         <div className="flex items-baseline justify-between">
           <p className="text-[11px] font-semibold">Notes</p>
           <span className="rounded bg-accent px-1.5 py-0.5 text-[9px] text-muted-foreground">+ New</span>
@@ -202,18 +160,18 @@ const WindowMock: React.FC = () => (
             <p>## Before booking</p>
             <p>- passport valid to Oct</p>
             <p>- **ETIAS** from next year</p>
-            <p>- travel insurance quote</p>
           </div>
         </div>
       </div>
-
-      {/* 4. Bookmark backups, exported */}
-      <div className="fs-pane lf-beat" style={beatStyle(3)}>
+    ),
+  },
+  {
+    key: "bookmarks",
+    node: (
+      <div className="fs-pane">
         <div className="flex items-baseline justify-between">
           <p className="text-[11px] font-semibold">Bookmark backups</p>
-          <span className="fs-press rounded px-1.5 py-0.5 text-[9px] font-semibold text-primary-ink">
-            Export HTML
-          </span>
+          <span className="fs-press rounded px-1.5 py-0.5 text-[9px] font-semibold text-primary-ink">Export HTML</span>
         </div>
         <div className="mt-2 space-y-1">
           {[
@@ -231,9 +189,67 @@ const WindowMock: React.FC = () => (
           ))}
         </div>
       </div>
+    ),
+  },
+];
+
+/** Hides the window on narrow screens and lists the beats instead (CSS, not JS). */
+const Captions: React.FC = () => (
+  <div className="fs-caps">
+    <div className="fs-captrack">
+      {BEATS.map((beat, i) => (
+      <div key={beat.title} className="fs-cap lf-beat" style={beatStyle(i)}>
+        <div className="flex items-center gap-2">
+          <span className="icon-tile" style={asVars({ "--hue": 172 })} aria-hidden>
+            <beat.icon className="h-3.5 w-3.5" />
+          </span>
+          <p className="text-sm font-semibold leading-tight tracking-[-0.01em] sm:text-xl lg:text-2xl">{beat.title}</p>
+        </div>
+        <p className="mt-2 max-w-[42ch] text-xs leading-relaxed text-muted-foreground sm:text-[15px]">
+          {beat.body}
+        </p>
+      </div>
+      ))}
     </div>
   </div>
 );
+
+const WindowMock: React.FC = () => (
+  <div className="fs-window" aria-hidden>
+    <div className="fs-side">
+      <div className="mb-2 flex items-center justify-between px-1">
+        <span className="text-[11px] font-semibold">TabSync</span>
+        <span className="kbd">⌘K</span>
+      </div>
+      {NAV.map((row, i) => (
+        <div key={row.label} className="fs-navrow lf-beat" style={beatStyle(i)}>
+          <row.icon className="relative z-10 h-3 w-3 shrink-0" />
+          <span className="relative z-10 min-w-0 flex-1 truncate">{row.label}</span>
+          <span className="relative z-10 tabular-nums opacity-70">{row.count}</span>
+        </div>
+      ))}
+      <p className="section-label mt-3 px-1 text-[9px]">Devices</p>
+      <div className="mt-1 space-y-0.5">
+        {["Work MacBook", "Home Desktop", "Phone"].map((name) => (
+          <div key={name} className="flex items-center gap-1.5 px-1 text-[10px] text-muted-foreground">
+            <span className="h-1 w-1 rounded-full bg-primary-ink/60" />
+            <span className="truncate">{name}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div className="fs-pane-wrap">
+      <div className="fs-track">
+        {PANES.map(({ key, node }) => (
+          <div key={key} className="fs-slide" aria-hidden={key !== "search"}>
+            {node}
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
 
 export const FeatureStage: React.FC = () => {
   const ref = useScrollProgress<HTMLDivElement>();
