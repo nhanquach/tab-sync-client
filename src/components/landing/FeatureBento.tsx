@@ -55,7 +55,8 @@ const BEATS = [
   },
 ];
 
-const asVars = (vars: Record<string, string | number>) => vars as React.CSSProperties;
+const asVars = (vars: Record<string, string | number>) =>
+  vars as React.CSSProperties;
 
 const NAV = [
   { label: "Open tabs", count: 12, icon: Layers, beat: BEATS[0] },
@@ -64,7 +65,8 @@ const NAV = [
   { label: "Bookmarks", count: 4, icon: Bookmark, beat: BEATS[3] },
 ];
 
-const beatStyle = (index: number) => asVars({ "--ca": BEATS[index].ca, "--cb": BEATS[index].cb });
+const beatStyle = (index: number) =>
+  asVars({ "--ca": BEATS[index].ca, "--cb": BEATS[index].cb });
 
 /** Each beat's pane. The carousel stacks all four in one column and slides between them. */
 const PANES: { key: string; node: React.ReactNode }[] = [
@@ -83,9 +85,14 @@ const PANES: { key: string; node: React.ReactNode }[] = [
             "House insurance renewal",
             "Lisbon — where to eat",
           ].map((title) => (
-            <div key={title} className="fs-row flex items-center gap-2 opacity-40">
+            <div
+              key={title}
+              className="fs-row flex items-center gap-2 opacity-40"
+            >
               <span className="h-1 w-1 rounded-full bg-primary-ink/60" />
-              <span className="truncate text-[10px] text-muted-foreground">{title}</span>
+              <span className="truncate text-[10px] text-muted-foreground">
+                {title}
+              </span>
             </div>
           ))}
         </div>
@@ -106,10 +113,18 @@ const PANES: { key: string; node: React.ReactNode }[] = [
                 className="fs-result flex items-center gap-1.5 rounded-md px-1.5 py-1"
                 style={asVars({ "--i": i * 0.7 })}
               >
-                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${i === 0 ? "bg-primary-ink" : "bg-muted-foreground/40"}`} />
-                <span className="shrink-0 text-[9px] text-muted-foreground">{group}</span>
-                <span className="truncate text-[10px] font-medium">{title}</span>
-                <span className="ml-auto shrink-0 text-[9px] text-muted-foreground/70">{device}</span>
+                <span
+                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${i === 0 ? "bg-primary-ink" : "bg-muted-foreground/40"}`}
+                />
+                <span className="shrink-0 text-[9px] text-muted-foreground">
+                  {group}
+                </span>
+                <span className="truncate text-[10px] font-medium">
+                  {title}
+                </span>
+                <span className="ml-auto shrink-0 text-[9px] text-muted-foreground/70">
+                  {device}
+                </span>
               </div>
             ))}
           </div>
@@ -141,9 +156,15 @@ const PANES: { key: string; node: React.ReactNode }[] = [
               className={`fs-row flex items-center gap-2 rounded-md border border-border px-1.5 py-1 ${i === 1 ? "bg-primary/15" : ""}`}
             >
               <span className="h-1 w-1 shrink-0 rounded-full bg-primary-ink/60" />
-              <span className="min-w-0 flex-1 truncate text-[10px]">{title}</span>
-              <span className="hidden shrink-0 text-[9px] text-muted-foreground sm:inline">{meta}</span>
-              <span className={`shrink-0 rounded px-1.5 py-0.5 text-[9px] font-semibold ${i === 1 ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
+              <span className="min-w-0 flex-1 truncate text-[10px]">
+                {title}
+              </span>
+              <span className="hidden shrink-0 text-[9px] text-muted-foreground sm:inline">
+                {meta}
+              </span>
+              <span
+                className={`shrink-0 rounded px-1.5 py-0.5 text-[9px] font-semibold ${i === 1 ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+              >
                 Restore
               </span>
             </div>
@@ -158,7 +179,9 @@ const PANES: { key: string; node: React.ReactNode }[] = [
       <div className="fs-pane">
         <div className="flex items-baseline justify-between">
           <p className="text-[11px] font-semibold">Notes</p>
-          <span className="rounded bg-accent px-1.5 py-0.5 text-[9px] text-muted-foreground">+ New</span>
+          <span className="rounded bg-accent px-1.5 py-0.5 text-[9px] text-muted-foreground">
+            + New
+          </span>
         </div>
         <div className="mt-2 space-y-1">
           {[
@@ -167,8 +190,13 @@ const PANES: { key: string; node: React.ReactNode }[] = [
             "Offsite: who owes what",
             "Standing desk: which model",
           ].map((title, i) => (
-            <div key={title} className="fs-row flex items-center gap-1.5 text-[10px] text-muted-foreground">
-              <span className={`h-1 w-1 rounded-full ${i === 0 ? "bg-primary-ink" : "bg-muted-foreground/40"}`} />
+            <div
+              key={title}
+              className="fs-row flex items-center gap-1.5 text-[10px] text-muted-foreground"
+            >
+              <span
+                className={`h-1 w-1 rounded-full ${i === 0 ? "bg-primary-ink" : "bg-muted-foreground/40"}`}
+              />
               <span className="truncate">{title}</span>
             </div>
           ))}
@@ -195,7 +223,9 @@ const PANES: { key: string; node: React.ReactNode }[] = [
       <div className="fs-pane">
         <div className="flex items-baseline justify-between">
           <p className="text-[11px] font-semibold">Bookmark backups</p>
-          <span className="fs-press rounded px-1.5 py-0.5 text-[9px] font-semibold text-primary-ink">Export HTML</span>
+          <span className="fs-press rounded px-1.5 py-0.5 text-[9px] font-semibold text-primary-ink">
+            Export HTML
+          </span>
         </div>
         <div className="mt-2 space-y-1">
           {[
@@ -206,12 +236,23 @@ const PANES: { key: string; node: React.ReactNode }[] = [
             ["Old laptop", "Brave", "88", "1w"],
             ["Work MacBook", "Opera", "27", "2w"],
           ].map(([device, browser, count, ago]) => (
-            <div key={`${device}-${browser}`} className="fs-row flex items-center gap-2 rounded-md border border-border px-1.5 py-1">
+            <div
+              key={`${device}-${browser}`}
+              className="fs-row flex items-center gap-2 rounded-md border border-border px-1.5 py-1"
+            >
               <span className="h-1 w-1 shrink-0 rounded-full bg-primary-ink/60" />
-              <span className="min-w-0 flex-1 truncate text-[10px]">{device}</span>
-              <span className="hidden shrink-0 text-[9px] text-muted-foreground sm:inline">{browser}</span>
-              <span className="shrink-0 text-[9px] tabular-nums text-muted-foreground">{count}</span>
-              <span className="shrink-0 text-[9px] text-muted-foreground/70">{ago}</span>
+              <span className="min-w-0 flex-1 truncate text-[10px]">
+                {device}
+              </span>
+              <span className="hidden shrink-0 text-[9px] text-muted-foreground sm:inline">
+                {browser}
+              </span>
+              <span className="shrink-0 text-[9px] tabular-nums text-muted-foreground">
+                {count}
+              </span>
+              <span className="shrink-0 text-[9px] text-muted-foreground/70">
+                {ago}
+              </span>
             </div>
           ))}
         </div>
@@ -225,17 +266,23 @@ const Captions: React.FC = () => (
   <div className="fs-caps">
     <div className="fs-captrack">
       {BEATS.map((beat, i) => (
-      <div key={beat.title} className="fs-cap lf-beat" style={beatStyle(i)}>
-        <div className="flex items-center gap-2">
-          <span className="icon-tile" style={asVars({ "--hue": 172 })} aria-hidden>
-            <beat.icon className="h-3.5 w-3.5" />
-          </span>
-          <p className="text-sm font-semibold leading-tight tracking-[-0.01em] sm:text-xl lg:text-2xl">{beat.title}</p>
+        <div key={beat.title} className="fs-cap lf-beat" style={beatStyle(i)}>
+          <div className="flex items-center gap-2">
+            <span
+              className="icon-tile"
+              style={asVars({ "--hue": 172 })}
+              aria-hidden
+            >
+              <beat.icon className="h-3.5 w-3.5" />
+            </span>
+            <p className="text-sm font-semibold leading-tight tracking-[-0.01em] sm:text-xl lg:text-2xl">
+              {beat.title}
+            </p>
+          </div>
+          <p className="mt-2 max-w-[42ch] text-xs leading-relaxed text-muted-foreground sm:text-[15px]">
+            {beat.body}
+          </p>
         </div>
-        <p className="mt-2 max-w-[42ch] text-xs leading-relaxed text-muted-foreground sm:text-[15px]">
-          {beat.body}
-        </p>
-      </div>
       ))}
     </div>
   </div>
@@ -251,14 +298,21 @@ const WindowMock: React.FC = () => (
       {NAV.map((row, i) => (
         <div key={row.label} className="fs-navrow lf-beat" style={beatStyle(i)}>
           <row.icon className="relative z-10 h-3 w-3 shrink-0" />
-          <span className="relative z-10 min-w-0 flex-1 truncate">{row.label}</span>
-          <span className="relative z-10 tabular-nums opacity-70">{row.count}</span>
+          <span className="relative z-10 min-w-0 flex-1 truncate">
+            {row.label}
+          </span>
+          <span className="relative z-10 tabular-nums opacity-70">
+            {row.count}
+          </span>
         </div>
       ))}
       <p className="section-label mt-3 px-1 text-[9px]">Devices</p>
       <div className="mt-1 space-y-0.5">
         {["Work MacBook", "Home Desktop", "Phone"].map((name) => (
-          <div key={name} className="flex items-center gap-1.5 px-1 text-[10px] text-muted-foreground">
+          <div
+            key={name}
+            className="flex items-center gap-1.5 px-1 text-[10px] text-muted-foreground"
+          >
             <span className="h-1 w-1 rounded-full bg-primary-ink/60" />
             <span className="truncate">{name}</span>
           </div>
@@ -276,7 +330,6 @@ const WindowMock: React.FC = () => (
     </div>
   </div>
 );
-
 
 export const FeatureStage: React.FC = () => {
   const ref = useScrollProgress<HTMLDivElement>();
@@ -341,10 +394,15 @@ export const FeatureBento: React.FC = () => {
               ["Phone", "32%", 142],
             ].map(([name, width, hue]) => (
               <div key={name as string} className="flex items-center gap-2">
-                <span className="w-20 shrink-0 truncate text-[10px] text-muted-foreground">{name}</span>
+                <span className="w-20 shrink-0 truncate text-[10px] text-muted-foreground">
+                  {name}
+                </span>
                 <span className="fb-bar flex-1">
                   <span
-                    style={asVars({ "--w": width as string, "--hue": hue as number })}
+                    style={asVars({
+                      "--w": width as string,
+                      "--hue": hue as number,
+                    })}
                   />
                 </span>
               </div>
@@ -361,14 +419,16 @@ export const FeatureBento: React.FC = () => {
             Select a run of tabs and act on all of them at once.
           </p>
           <div className="fb-anim mt-auto space-y-1">
-            {["Flights to Lisbon", "Team offsite", "Expense claim"].map((title) => (
-              <div key={title} className="fb-check">
-                <span className="fb-box">
-                  <Check className="h-2.5 w-2.5" aria-hidden />
-                </span>
-                <span className="truncate">{title}</span>
-              </div>
-            ))}
+            {["Flights to Lisbon", "Team offsite", "Expense claim"].map(
+              (title) => (
+                <div key={title} className="fb-check">
+                  <span className="fb-box">
+                    <Check className="h-2.5 w-2.5" aria-hidden />
+                  </span>
+                  <span className="truncate">{title}</span>
+                </div>
+              )
+            )}
             <div className="fb-check pt-1 text-primary-ink">
               <Trash2 className="h-2.5 w-2.5" aria-hidden />
               <span>Close 3 tabs everywhere</span>
@@ -376,7 +436,10 @@ export const FeatureBento: React.FC = () => {
           </div>
         </div>
 
-        <div className="fb-tile" style={asVars({ "--d": `${TILE_DELAY * 2}ms` })}>
+        <div
+          className="fb-tile"
+          style={asVars({ "--d": `${TILE_DELAY * 2}ms` })}
+        >
           <div className="flex items-center gap-2">
             <Smartphone className="h-3.5 w-3.5 text-primary-ink" aria-hidden />
             <h3 className="text-xs font-semibold">Open on your phone</h3>
@@ -388,7 +451,6 @@ export const FeatureBento: React.FC = () => {
             <span className="fb-qr" aria-hidden>
               <QRCode width={66} height={66} />
             </span>
-            <span className="text-[10px] text-muted-foreground">iOS · Android</span>
           </div>
         </div>
 
@@ -407,7 +469,10 @@ export const FeatureBento: React.FC = () => {
                 <span
                   key={hue}
                   className="h-3 w-3 rounded-full"
-                  style={asVars({ "--hue": hue, background: `hsl(${hue} 50% 62%)` })}
+                  style={asVars({
+                    "--hue": hue,
+                    background: `hsl(${hue} 50% 62%)`,
+                  })}
                 />
               ))}
             </div>
@@ -434,17 +499,29 @@ export const FeatureBento: React.FC = () => {
           </div>
         </div>
 
-        <div className="fb-tile fb-wide" style={asVars({ "--d": `${TILE_DELAY * 2}ms` })}>
+        <div
+          className="fb-tile fb-wide"
+          style={asVars({ "--d": `${TILE_DELAY * 2}ms` })}
+        >
           <div className="flex items-center gap-2">
             <Layers className="h-3.5 w-3.5 text-primary-ink" aria-hidden />
             <h3 className="text-xs font-semibold">Installs like an app</h3>
           </div>
           <p className="text-[11px] leading-relaxed text-muted-foreground">
-            Add the web app to your home screen or dock and it behaves like a native one. The
-            extension is Manifest V3 with no blanket host permissions.
+            Add the web app to your home screen or dock and it behaves like a
+            native one. The extension is Manifest V3 with no blanket host
+            permissions.
           </p>
           <div className="fb-anim mt-auto flex flex-wrap gap-1.5">
-            {["Chrome", "Edge", "Brave", "Opera", "Firefox", "iOS", "Android"].map((label) => (
+            {[
+              "Chrome",
+              "Edge",
+              "Brave",
+              "Opera",
+              "Firefox",
+              "iOS",
+              "Android",
+            ].map((label) => (
               <span
                 key={label}
                 className="rounded-full border border-border px-2 py-0.5 text-[10px] text-muted-foreground"
