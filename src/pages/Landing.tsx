@@ -14,6 +14,7 @@ import { ROUTES } from "../routes";
 import { Button } from "@/components/ui/button";
 import Backdrop from "../components/Backdrop";
 import SyncStage from "../components/landing/SyncStage";
+import { FeatureBento, FeatureStage } from "../components/landing/FeatureBento";
 import LogoWithTabSync from "../components/LogoWithTabSync";
 import { BROWSERS, BrowserMark } from "../components/BrowserMark";
 import { cn } from "@/lib/utils";
@@ -355,6 +356,9 @@ const Landing: React.FC = () => {
         </section>
 
         <SyncStage />
+
+        <FeatureStage />
+        <FeatureBento />
 
         {/* Privacy */}
         <section id="privacy" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12 sm:px-6 md:py-16">

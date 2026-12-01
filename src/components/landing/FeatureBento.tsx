@@ -1,0 +1,422 @@
+import React, { useEffect, useRef } from "react";
+import {
+  Archive,
+  BarChart3,
+  Bookmark,
+  Check,
+  Command,
+  Download,
+  Layers,
+  Palette,
+  Smartphone,
+  StickyNote,
+  Trash2,
+} from "lucide-react";
+
+import { useScrollProgress } from "@/hooks/useScrollProgress";
+import "./landing-features.css";
+
+/**
+ * The landing page's second half, after SyncStage has shown how a tab travels.
+ *   FeatureStage — a pinned app window: ⌘K search, archived tabs, notes, bookmark backups.
+ *   FeatureBento — the smaller features as tiles that play once as they scroll in.
+ * Both are decoration: the window is aria-hidden and the captions carry the meaning.
+ */
+
+const BEATS = [
+  {
+    ca: 0.03,
+    cb: 0.3,
+    title: "One field, everything.",
+    body: "⌘K searches open tabs on every browser, archived tabs, bookmark backups and notes at once — and jumps straight to the one you meant.",
+    icon: Command,
+  },
+  {
+    ca: 0.3,
+    cb: 0.55,
+    title: "Closed it on the other machine?",
+    body: "Archived tabs stay for 90 days, so a tab you closed at work is one search and one Restore away at home.",
+    icon: Archive,
+  },
+  {
+    ca: 0.55,
+    cb: 0.8,
+    title: "Notes that know their browser.",
+    body: "Per-browser notes and app-wide ones, written in Markdown with a live preview, archived when the job is done.",
+    icon: StickyNote,
+  },
+  {
+    ca: 0.8,
+    cb: 1.04,
+    title: "Bookmarks, snapshotted.",
+    body: "Back up each browser's bookmarks, browse and search every snapshot, and export the lot as an HTML file whenever you want.",
+    icon: Bookmark,
+  },
+];
+
+const asVars = (vars: Record<string, string | number>) => vars as React.CSSProperties;
+
+const NAV = [
+  { label: "Open tabs", count: 12, icon: Layers, beat: BEATS[0] },
+  { label: "Archived", count: 34, icon: Archive, beat: BEATS[1] },
+  { label: "Notes", count: 6, icon: StickyNote, beat: BEATS[2] },
+  { label: "Bookmarks", count: 4, icon: Bookmark, beat: BEATS[3] },
+];
+
+const beatStyle = (index: number) => asVars({ "--ca": BEATS[index].ca, "--cb": BEATS[index].cb });
+
+/** Hides the window on narrow screens and lists the beats instead (CSS, not JS). */
+const Captions: React.FC = () => (
+  <div className="fs-caps">
+    {BEATS.map((beat, i) => (
+      <div key={beat.title} className="fs-cap lf-beat" style={beatStyle(i)}>
+        <div className="flex items-center gap-2">
+          <span className="icon-tile" style={asVars({ "--hue": 172 })} aria-hidden>
+            <beat.icon className="h-3.5 w-3.5" />
+          </span>
+          <p className="text-sm font-semibold leading-tight tracking-[-0.01em] sm:text-lg">{beat.title}</p>
+        </div>
+        <p className="mt-1.5 max-w-[46ch] text-xs leading-relaxed text-muted-foreground sm:text-sm">
+          {beat.body}
+        </p>
+      </div>
+    ))}
+  </div>
+);
+
+const WindowMock: React.FC = () => (
+  <div className="fs-window" aria-hidden>
+    <div className="fs-side">
+      <div className="mb-2 flex items-center justify-between px-1">
+        <span className="text-[11px] font-semibold">TabSync</span>
+        <span className="kbd">⌘K</span>
+      </div>
+      {NAV.map((row, i) => (
+        <div key={row.label} className="fs-navrow lf-beat" style={beatStyle(i)}>
+          <row.icon className="relative z-10 h-3 w-3 shrink-0" />
+          <span className="relative z-10 min-w-0 flex-1 truncate">{row.label}</span>
+          <span className="relative z-10 tabular-nums opacity-70">{row.count}</span>
+        </div>
+      ))}
+      <p className="section-label mt-3 px-1 text-[9px]">Devices</p>
+      <div className="mt-1 space-y-0.5">
+        {["Work MacBook", "Home Desktop", "Phone"].map((name) => (
+          <div key={name} className="flex items-center gap-1.5 px-1 text-[10px] text-muted-foreground">
+            <span className="h-1 w-1 rounded-full bg-primary-ink/60" />
+            <span className="truncate">{name}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div className="fs-pane-wrap">
+      {/* 1. ⌘K over the tab list */}
+      <div className="fs-pane lf-beat" style={beatStyle(0)}>
+        <div className="space-y-1">
+          {["Flights to Lisbon — March", "Team offsite, shortlist", "Train times to see Mum"].map((title) => (
+            <div key={title} className="flex items-center gap-2 opacity-40">
+              <span className="h-1 w-1 rounded-full bg-primary-ink/60" />
+              <span className="truncate text-[10px] text-muted-foreground">{title}</span>
+            </div>
+          ))}
+        </div>
+        <div className="fs-palette">
+          <div className="flex items-center gap-1.5 rounded-md border border-primary-ink/40 px-2 py-1.5">
+            <span className="text-[10px] text-muted-foreground">⌘K</span>
+            <span className="text-[10px]">lisbon</span>
+            <span className="ml-auto h-3 w-px bg-primary-ink" />
+          </div>
+          <div className="mt-1 space-y-0.5">
+            {[
+              ["Open tabs", "Flights to Lisbon — March", "Work MacBook"],
+              ["Archived", "Lisbon — where to eat", "Home Desktop"],
+              ["Notes", "Lisbon: check visas", "Phone"],
+            ].map(([group, title, device], i) => (
+              <div
+                key={title}
+                className="fs-result flex items-center gap-1.5 rounded-md px-1.5 py-1"
+                style={asVars({ "--i": i * 0.7 })}
+              >
+                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${i === 0 ? "bg-primary-ink" : "bg-muted-foreground/40"}`} />
+                <span className="shrink-0 text-[9px] text-muted-foreground">{group}</span>
+                <span className="truncate text-[10px] font-medium">{title}</span>
+                <span className="ml-auto shrink-0 text-[9px] text-muted-foreground/70">{device}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Archived tabs, one restored */}
+      <div className="fs-pane lf-beat" style={beatStyle(1)}>
+        <div className="flex items-baseline justify-between">
+          <p className="text-[11px] font-semibold">Archived</p>
+          <span className="text-[9px] text-muted-foreground">kept 90 days</span>
+        </div>
+        <div className="mt-2 space-y-1">
+          {[
+            ["Refund form — order 8812", "Work PC · 2h"],
+            ["Lisbon — where to eat", "Home Desktop · 6h"],
+            ["Sofa measurements", "Phone · 1d"],
+            ["Bike service — March", "Work MacBook · 3d"],
+          ].map(([title, meta], i) => (
+            <div
+              key={title}
+              className={`flex items-center gap-2 rounded-md border border-border px-1.5 py-1 ${
+                i === 1 ? "bg-primary/15" : ""
+              }`}
+            >
+              <span className="h-1 w-1 shrink-0 rounded-full bg-primary-ink/60" />
+              <span className="min-w-0 flex-1 truncate text-[10px]">{title}</span>
+              <span className="hidden shrink-0 text-[9px] text-muted-foreground sm:inline">{meta}</span>
+              <span
+                className={`fs-press shrink-0 rounded px-1.5 py-0.5 text-[9px] font-semibold ${
+                  i === 1 ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+                }`}
+              >
+                Restore
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 3. Notes, Markdown typing itself in */}
+      <div className="fs-pane lf-beat" style={beatStyle(2)}>
+        <div className="flex items-baseline justify-between">
+          <p className="text-[11px] font-semibold">Notes</p>
+          <span className="rounded bg-accent px-1.5 py-0.5 text-[9px] text-muted-foreground">+ New</span>
+        </div>
+        <div className="mt-2 space-y-1">
+          {["Lisbon: check visas", "Bike service: which parts"].map((title, i) => (
+            <div key={title} className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+              <span className={`h-1 w-1 rounded-full ${i === 0 ? "bg-primary-ink" : "bg-muted-foreground/40"}`} />
+              <span className="truncate">{title}</span>
+            </div>
+          ))}
+        </div>
+        <div className="mt-2 rounded-md border border-primary-ink/40 bg-card p-1.5">
+          <p className="text-[10px] font-semibold">Lisbon: check visas</p>
+          <div className="fs-typed mt-1 space-y-0.5 text-[10px] leading-relaxed text-muted-foreground">
+            <p>## Before booking</p>
+            <p>- passport valid to Oct</p>
+            <p>- **ETIAS** from next year</p>
+            <p>- travel insurance quote</p>
+          </div>
+        </div>
+      </div>
+
+      {/* 4. Bookmark backups, exported */}
+      <div className="fs-pane lf-beat" style={beatStyle(3)}>
+        <div className="flex items-baseline justify-between">
+          <p className="text-[11px] font-semibold">Bookmark backups</p>
+          <span className="fs-press rounded px-1.5 py-0.5 text-[9px] font-semibold text-primary-ink">
+            Export HTML
+          </span>
+        </div>
+        <div className="mt-2 space-y-1">
+          {[
+            ["Work MacBook", "Chrome", "312", "2h"],
+            ["Home Desktop", "Firefox", "148", "1d"],
+            ["Work PC", "Edge", "96", "3d"],
+          ].map(([device, browser, count, ago]) => (
+            <div key={device} className="flex items-center gap-2 rounded-md border border-border px-1.5 py-1">
+              <span className="h-1 w-1 shrink-0 rounded-full bg-primary-ink/60" />
+              <span className="min-w-0 flex-1 truncate text-[10px]">{device}</span>
+              <span className="hidden shrink-0 text-[9px] text-muted-foreground sm:inline">{browser}</span>
+              <span className="shrink-0 text-[9px] tabular-nums text-muted-foreground">{count}</span>
+              <span className="shrink-0 text-[9px] text-muted-foreground/70">{ago}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+export const FeatureStage: React.FC = () => {
+  const ref = useScrollProgress<HTMLDivElement>();
+
+  return (
+    <section id="features" className="scroll-mt-16">
+      <h2 className="sr-only">What else TabSync does</h2>
+      <div ref={ref} className="fs-root">
+        <div className="fs-pin">
+          <div className="fs-grid">
+            <Captions />
+            <WindowMock />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/** Runs the tile animations once, the first time the grid is on screen. */
+const useInView = <T extends HTMLElement>() => {
+  const ref = useRef<T>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        el.dataset.in = "true";
+        observer.disconnect();
+      },
+      { rootMargin: "-15% 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return ref;
+};
+
+const TILE_DELAY = 90;
+
+export const FeatureBento: React.FC = () => {
+  const ref = useInView<HTMLDivElement>();
+
+  return (
+    <section className="mx-auto max-w-6xl px-4 pb-4 pt-2 sm:px-6">
+      <div ref={ref} className="fb-grid">
+        <div className="fb-tile fb-wide" style={asVars({ "--d": "0ms" })}>
+          <div className="flex items-center gap-2">
+            <BarChart3 className="h-3.5 w-3.5 text-primary-ink" aria-hidden />
+            <h3 className="text-xs font-semibold">Insights</h3>
+          </div>
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            Where your tabs pile up, by device and by domain.
+          </p>
+          <div className="fb-anim mt-auto space-y-1.5">
+            {[
+              ["Work MacBook", "78%", 172],
+              ["Home Desktop", "54%", 212],
+              ["Phone", "32%", 142],
+            ].map(([name, width, hue]) => (
+              <div key={name as string} className="flex items-center gap-2">
+                <span className="w-20 shrink-0 truncate text-[10px] text-muted-foreground">{name}</span>
+                <span className="fb-bar flex-1">
+                  <span
+                    style={asVars({ "--w": width as string, "--hue": hue as number })}
+                  />
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="fb-tile" style={asVars({ "--d": `${TILE_DELAY}ms` })}>
+          <div className="flex items-center gap-2">
+            <Check className="h-3.5 w-3.5 text-primary-ink" aria-hidden />
+            <h3 className="text-xs font-semibold">Bulk actions</h3>
+          </div>
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            Select a run of tabs and act on all of them at once.
+          </p>
+          <div className="fb-anim mt-auto space-y-1">
+            {["Flights to Lisbon", "Team offsite", "Expense claim"].map((title) => (
+              <div key={title} className="fb-check">
+                <span className="fb-box">
+                  <Check className="h-2.5 w-2.5" aria-hidden />
+                </span>
+                <span className="truncate">{title}</span>
+              </div>
+            ))}
+            <div className="fb-check pt-1 text-primary-ink">
+              <Trash2 className="h-2.5 w-2.5" aria-hidden />
+              <span>Close 3 tabs everywhere</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="fb-tile" style={asVars({ "--d": `${TILE_DELAY * 2}ms` })}>
+          <div className="flex items-center gap-2">
+            <Smartphone className="h-3.5 w-3.5 text-primary-ink" aria-hidden />
+            <h3 className="text-xs font-semibold">Open on your phone</h3>
+          </div>
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            Scan once and the web app opens, no store round-trip.
+          </p>
+          <div className="mt-auto flex items-end gap-3">
+            <span className="fb-qr">
+              {Array.from({ length: 49 }, (_, i) => (
+                <i
+                  key={i}
+                  className={[0, 1, 5, 6, 7, 12, 14, 16, 20, 22, 27, 31, 33, 35, 38, 40, 42, 44, 47].includes(i) ? "" : "off"}
+                  style={asVars({ "--i": i })}
+                />
+              ))}
+            </span>
+            <span className="text-[10px] text-muted-foreground">iOS · Android</span>
+          </div>
+        </div>
+
+        <div className="fb-tile" style={asVars({ "--d": "0ms" })}>
+          <div className="flex items-center gap-2">
+            <Palette className="h-3.5 w-3.5 text-primary-ink" aria-hidden />
+            <h3 className="text-xs font-semibold">Light, dark, accents</h3>
+          </div>
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            Follow the system or pin a mode, and pick the accent.
+          </p>
+          <div className="fb-anim mt-auto">
+            <div className="fb-split" />
+            <div className="fb-hues mt-2 flex gap-1.5">
+              {[172, 212, 252, 32, 336].map((hue) => (
+                <span
+                  key={hue}
+                  className="h-3 w-3 rounded-full"
+                  style={asVars({ "--hue": hue, background: `hsl(${hue} 50% 62%)` })}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="fb-tile" style={asVars({ "--d": `${TILE_DELAY}ms` })}>
+          <div className="flex items-center gap-2">
+            <Download className="h-3.5 w-3.5 text-primary-ink" aria-hidden />
+            <h3 className="text-xs font-semibold">Take it with you</h3>
+          </div>
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            Delete the account in one click, export your bookmarks first.
+          </p>
+          <div className="fb-anim mt-auto space-y-1 text-[10px] text-muted-foreground">
+            <p className="flex items-center gap-1.5">
+              <span className="h-1 w-1 rounded-full bg-primary-ink/60" />
+              bookmarks.html
+            </p>
+            <p className="flex items-center gap-1.5">
+              <span className="h-1 w-1 rounded-full bg-primary-ink/60" />
+              history.csv — on your device
+            </p>
+          </div>
+        </div>
+
+        <div className="fb-tile fb-wide" style={asVars({ "--d": `${TILE_DELAY * 2}ms` })}>
+          <div className="flex items-center gap-2">
+            <Layers className="h-3.5 w-3.5 text-primary-ink" aria-hidden />
+            <h3 className="text-xs font-semibold">Installs like an app</h3>
+          </div>
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            Add the web app to your home screen or dock and it behaves like a native one. The
+            extension is Manifest V3 with no blanket host permissions.
+          </p>
+          <div className="fb-anim mt-auto flex flex-wrap gap-1.5">
+            {["Chrome", "Edge", "Brave", "Opera", "Firefox", "iOS", "Android"].map((label) => (
+              <span
+                key={label}
+                className="rounded-full border border-border px-2 py-0.5 text-[10px] text-muted-foreground"
+              >
+                {label}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
