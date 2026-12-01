@@ -27,15 +27,16 @@
   --b4: clamp(0, calc((var(--p) - 0.78) / 0.22), 1);
   /* One eased step per beat, summed: the stack slides by exactly one screen's worth each time.
      Crossfading the panes instead would put two blocks of text on the same pixels. */
-  --s1: clamp(0, calc((var(--p) - 0.08) / 0.16), 1);
-  --s2: clamp(0, calc((var(--p) - 0.33) / 0.16), 1);
-  --s3: clamp(0, calc((var(--p) - 0.58) / 0.16), 1);
+  --s1: clamp(0, calc((var(--p) - 0.19) / 0.12), 1);
+  --s2: clamp(0, calc((var(--p) - 0.44) / 0.12), 1);
+  --s3: clamp(0, calc((var(--p) - 0.69) / 0.12), 1);
   --y: calc(
     var(--s1) * var(--s1) * (3 - 2 * var(--s1)) + var(--s2) * var(--s2) * (3 - 2 * var(--s2)) +
       var(--s3) * var(--s3) * (3 - 2 * var(--s3))
   );
-  /* --head runs across the whole first beat instead of the usual 0.04 snap, so ⌘K can travel in. */
-  --head: clamp(0, calc(var(--p) / 0.16), 1);
+  /* --head has to finish before the first slide starts moving, or the carousel carries ⌘K away
+     mid-arrival. 0.06 of the section is ~18vh of scroll. */
+  --head: clamp(0, calc(var(--p) / 0.06), 1);
   height: 300vh;
 }
 
@@ -126,6 +127,8 @@
   --on: var(--s3, 0);
 }
 .fs-pane {
+  /* Own positioning context again: ⌘K anchors to its pane, not to the whole window. */
+  position: relative;
   height: 100%;
   padding: 0.75rem;
 }
@@ -165,9 +168,9 @@
 /* Search: the palette that drops over the pane. */
 .fs-palette {
   position: absolute;
-  left: 1.25rem;
-  right: 1.25rem;
-  top: 1.5rem;
+  left: 1rem;
+  right: 1rem;
+  top: 0.875rem;
   max-width: 400px;
   border-radius: 0.75rem;
   border: 1px solid var(--glass-border);

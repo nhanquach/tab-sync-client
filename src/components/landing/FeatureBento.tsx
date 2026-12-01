@@ -25,29 +25,29 @@ import "./landing-features.css";
 
 const BEATS = [
   {
-    ca: 0.03,
-    cb: 0.3,
+    ca: 0.02,
+    cb: 0.31,
     title: "One field, everything.",
     body: "⌘K searches open tabs on every browser, archived tabs, bookmark backups and notes at once — and jumps straight to the one you meant.",
     icon: Command,
   },
   {
-    ca: 0.3,
-    cb: 0.55,
+    ca: 0.31,
+    cb: 0.56,
     title: "Closed it on the other machine?",
     body: "Archived tabs stay for 90 days, so a tab you closed at work is one search and one Restore away at home.",
     icon: Archive,
   },
   {
-    ca: 0.55,
-    cb: 0.8,
+    ca: 0.56,
+    cb: 0.81,
     title: "Notes that know their browser.",
     body: "Per-browser notes and app-wide ones, written in Markdown with a live preview, archived when the job is done.",
     icon: StickyNote,
   },
   {
-    ca: 0.8,
-    cb: 1.04,
+    ca: 0.81,
+    cb: 1.02,
     title: "Bookmarks, snapshotted.",
     body: "Back up each browser's bookmarks, browse and search every snapshot, and export the lot as an HTML file whenever you want.",
     icon: Bookmark,
