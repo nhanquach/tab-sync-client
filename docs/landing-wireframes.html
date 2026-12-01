@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TabSync — landing wireframe directions</title>
+<style>
+  :root{
+    --bg:#f8f8fa;
+    --surface:#ffffff;
+    --glass:rgba(255,255,255,.72);
+    --fg:#16181d;
+    --muted:#6b7280;
+    --line:#e3e5e9;
+    --line-strong:#cfd2d8;
+    --primary:#b7dccf;
+    --primary-ink:#167569;
+    --wire:#eceef1;
+    --wire-2:#dfe2e7;
+    --radius:10px;
+    --font:ui-sans-serif,-apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0e0f12;
+      --surface:#16181c;
+      --glass:rgba(28,30,35,.72);
+      --fg:#e9eaee;
+      --muted:#8e939c;
+      --line:#282b31;
+      --line-strong:#3a3e46;
+      --primary:#9ed2c1;
+      --primary-ink:#79cbb2;
+      --wire:#1e2126;
+      --wire-2:#262a30;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--fg);
+    font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:56px 24px 96px}
+
+  /* ---------- page header ---------- */
+  .eyebrow{
+    font:600 11px/1 var(--font);letter-spacing:.09em;text-transform:uppercase;
+    color:var(--primary-ink);margin:0 0 14px;
+  }
+  h1.title{font-size:clamp(26px,3.4vw,38px);line-height:1.1;letter-spacing:-.03em;margin:0 0 12px;font-weight:650}
+  .lede{max-width:62ch;color:var(--muted);margin:0 0 36px;font-size:15px}
+
+  /* ---------- spec strip ---------- */
+  .spec{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;
+    margin:0 0 64px;padding:16px;border:1px solid var(--line);border-radius:14px;
+    background:var(--surface);
+  }
+  .spec h4{margin:0 0 8px;font:600 10px/1 var(--font);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+  .swatches{display:flex;gap:6px}
+  .sw{width:26px;height:26px;border-radius:7px;border:1px solid var(--line)}
+  .spec p{margin:0;font-size:12px;color:var(--muted)}
+  .scale{display:flex;align-items:baseline;gap:10px;color:var(--fg)}
+  .scale b{font-weight:650;letter-spacing:-.03em}
+
+  /* ---------- proposal ---------- */
+  .proposal{margin:0 0 72px}
+  .phead{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 14px;margin:0 0 6px}
+  .pnum{
+    font:600 11px/1 var(--mono);color:var(--primary-ink);
+    border:1px solid var(--line-strong);border-radius:99px;padding:5px 9px;
+  }
+  .pname{font-size:19px;font-weight:650;letter-spacing:-.02em;margin:0}
+  .ptag{
+    font:500 11px/1 var(--font);color:var(--muted);
+    border:1px solid var(--line);border-radius:99px;padding:5px 9px;
+  }
+  .pthesis{margin:0 0 18px;color:var(--muted);max-width:74ch;font-size:13.5px}
+  .pthesis b{color:var(--fg);font-weight:600}
+
+  .frame{
+    container-type:inline-size;
+    border:1px solid var(--line-strong);
+    border-radius:12px;overflow:hidden;
+    background:var(--bg);
+    width:100%;
+    aspect-ratio:16/10;
+    position:relative;
+    box-shadow:0 1px 2px rgba(0,0,0,.04),0 18px 44px -30px rgba(0,0,0,.35);
+  }
+  .canvas{position:absolute;inset:0;overflow:hidden}
+
+  .pfoot{display:flex;flex-wrap:wrap;gap:8px 26px;margin:12px 0 0;font-size:12px;color:var(--muted)}
+  .pfoot b{color:var(--fg);font-weight:600}
+
+  /* ---------- shared wireframe primitives (sized in cqw so they scale) ---------- */
+  .h1{font-weight:660;letter-spacing:-.035em;line-height:1.02;margin:0}
+  .body-copy{color:var(--muted);line-height:1.55;margin:0}
+  .btn{
+    display:inline-flex;align-items:center;gap:.5em;border-radius:calc(var(--radius)*.8);
+    background:var(--primary);color:#0e2b25;font-weight:600;
+    padding:.62em 1em;border:1px solid rgba(0,0,0,.06);
+  }
+  .btn-ghost{background:transparent;color:var(--fg);border:1px solid var(--line-strong)}
+  .nav{
+    display:flex;align-items:center;justify-content:space-between;
+    border-bottom:1px solid var(--line);background:var(--glass);
+  }
+  .navlinks{display:flex;gap:1.2em;color:var(--muted);align-items:center}
+  .brand{display:flex;align-items:center;gap:.5em;font-weight:650}
+  .mark{
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--primary);border-radius:26%;color:#0e2b25;font-weight:700;
+  }
+  .card{
+    background:var(--glass);border:1px solid var(--line);border-radius:calc(var(--radius)*1.2);
+    box-shadow:0 1px 2px rgba(0,0,0,.04);
+  }
+  .ln{height:.62em;border-radius:99px;background:var(--wire-2)}
+  .ln-s{height:.5em;border-radius:99px;background:var(--wire)}
+  .dotline{display:flex;align-items:center;gap:.45em}
+  .dot{width:.44em;height:.44em;border-radius:99px;background:var(--primary-ink);flex:none}
+  .mono{font-family:var(--mono);font-size:.8em;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .dotgrid{
+    background-image:radial-gradient(circle,var(--line-strong) 1px,transparent 1px);
+    background-size:14px 14px;
+  }
+  .tiny{font-size:.72em;color:var(--muted)}
+  .pill{display:inline-flex;align-items:center;gap:.35em;border:1px solid var(--line-strong);border-radius:99px;padding:.25em .6em;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">TabSync · landing directions</p>
+  <h1 class="title">Five ways to make the page stop looking like a template</h1>
+  <p class="lede">
+    Every direction below uses the app's own tokens — pastel teal, frosted surfaces, 10px radius,
+    Inter-scale type, lucide-thin icons. What changes is the <b>composition</b>. The current page
+    loses because the hero is a headline next to a screenshot and the sections are five equal
+    card lists; none of that says "cross-browser" by itself.
+  </p>
+
+  <!-- SPEC -->
+  <div class="spec">
+    <div>
+      <h4>Surface</h4>
+      <div class="swatches">
+        <span class="sw" style="background:#f8f8fa"></span>
+        <span class="sw" style="background:#ffffff"></span>
+        <span class="sw" style="background:#b7dccf"></span>
+        <span class="sw" style="background:#167569"></span>
+        <span class="sw" style="background:#16181d"></span>
+      </div>
+    </div>
+    <div>
+      <h4>Type scale</h4>
+      <div class="scale"><b style="font-size:22px">H1</b><span style="font-size:13px">15 H2</span><span style="font-size:12px">14 body</span><span style="font-size:11px">11 label</span></div>
+    </div>
+    <div>
+      <h4>Rules</h4>
+      <p>1px hairline borders · one glass layer max · no gradient text · no entrance animation</p>
+    </div>
+    <div>
+      <h4>Marks</h4>
+      <p>Chrome · Firefox · Edge · Brave · Opera — flat brand colour on a glass squircle</p>
+    </div>
+  </div>
+
+  <!-- ============ 01 TAB FIELD ============ -->
+  <section class="proposal">
+    <div class="phead">
+      <span class="pnum">01</span>
+      <h2 class="pname">The tab field</h2>
+      <span class="ptag">product as wallpaper</span>
+    </div>
+    <p class="pthesis">
+      No hero screenshot at all. The whole viewport is a <b>mosaic of tab cards</b> — the real
+      object the product is about — faded toward the bottom so type sits on top of it. The
+      headline is the only thing that isn't data.
+    </p>
+
+    <div class="frame">
+      <div class="canvas" style="font-size:1cqw">
+        <!-- wallpaper -->
+        <div style="position:absolute;inset:0;padding:13em 9em;display:grid;grid-template-columns:repeat(4,1fr);gap:1.4em;opacity:.55">
+          <!-- generated tiles -->
+          <div class="card" style="padding:1.6em;display:flex;flex-direction:column;gap:1.1em;transform:rotate(-1.2deg)"></div>
+          <div class="card" style="padding:1.6em;display:flex;flex-direction:column;gap:1.1em"></div>
+          <div class="card" style="padding:1.6em;display:flex;flex-direction:column;gap:1.1em"></div>
+          <div class="card" style="padding:1.6em;display:flex;flex-direction:column;gap:1.1em;transform:rotate(1deg)"></div>
+          <div class="card" style="padding:1.6em;display:flex;flex-direction:column;gap:1.1em"></div>
+          <div class="card" style="padding:1.6em;display:flex;flex-direction:column;gap:1.1em"></div>
+          <div class="card" style="padding:1.6em;display:flex;flex-direction:column;gap:1.1em;transform:rotate(-.7deg)"></div>
+          <div class="card" style="padding:1.6em;display:flex;flex-direction:column;gap:1.1em"></div>
+        </div>
+        <!-- fade -->
+        <div style="position:absolute;inset:0;background:radial-gradient(120% 90% at 30% 35%,var(--bg) 30%,transparent 78%)"></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,var(--bg) 92%)"></div>
+
+        <!-- nav -->
+        <div class="nav" style="position:relative;padding:1.5em 4em;font-size:1.5em">
+          <div class="brand"><span class="mark" style="width:1.7em;height:1.7em">T</span>TabSync</div>
+          <div class="navlinks" style="font-size:.85em">
+            <span>How it works</span><span>What syncs</span><span>Privacy</span><span>FAQ</span>
+            <span style="margin-left:1.4em">Sign in</span>
+            <span class="btn" style="padding:.5em 1em">Get started</span>
+          </div>
+        </div>
+
+        <!-- headline overlay -->
+        <div style="position:relative;padding:9em 4em 0;max-width:62em">
+          <p class="mono" style="margin:0 0 1.1em;font-size:1.05em">Cross-browser tab sync</p>
+          <h1 class="h1" style="font-size:6.2em">
+            Every tab you have open,<br>on every browser,<br>in one place.
+          </h1>
+          <p class="body-copy" style="font-size:1.3em;max-width:34em;margin-top:1.4em">
+            Five browsers and a phone, one search field. Open it anywhere.
+          </p>
+          <div style="display:flex;gap:.8em;margin-top:2em;font-size:1.3em">
+            <span class="btn">Add to Chrome</span>
+            <span class="btn btn-ghost">Open the web app</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="pfoot">
+      <span><b>Nails:</b> instantly says "many open tabs", and the product IS the wallpaper</span>
+      <span><b>Risk:</b> needs a real tab dataset for the mosaic to look alive</span>
+    </p>
+  </section>
+
+  <!-- ============ 02 APP IS THE SITE ============ -->
+  <section class="proposal">
+    <div class="phead">
+      <span class="pnum">02</span>
+      <h2 class="pname">The app is the site</h2>
+      <span class="ptag">persistent rail</span>
+    </div>
+    <p class="pthesis">
+      The marketing page sits <b>inside the product shell</b>. A real sidebar runs full height with
+      nav, devices and account; the right column scrolls through hero, artifact and sections.
+      Nobody else in this category does this, and it makes the demo credible before you read a word.
+    </p>
+
+    <div class="frame">
+      <div class="canvas" style="font-size:1cqw;display:grid;grid-template-columns:26em 1fr">
+        <!-- rail -->
+        <aside style="border-right:1px solid var(--line);background:var(--glass);padding:2.2em 1.6em;display:flex;flex-direction:column;gap:.5em">
+          <div class="brand" style="font-size:1.5em;margin-bottom:1.6em">
+            <span class="mark" style="width:1.8em;height:1.8em">T</span>TabSync
+          </div>
+          <p class="mono" style="margin:0 0 .6em">Product</p>
+          <div style="display:flex;flex-direction:column;gap:.2em;font-size:1.2em;color:var(--muted)">
+            <div style="padding:.45em .6em;border-radius:7px;background:rgba(22,117,105,.10);color:var(--fg);font-weight:600;display:flex;gap:.6em;align-items:center"><span class="dot"></span>How it works</div>
+            <div style="padding:.45em .6em">What syncs</div>
+            <div style="padding:.45em .6em">Privacy</div>
+            <div style="padding:.45em .6em">FAQ</div>
+          </div>
+          <p class="mono" style="margin:1.6em 0 .6em">Your browsers</p>
+          <div style="display:flex;flex-direction:column;gap:.2em;font-size:1.2em;color:var(--muted)">
+            <div style="padding:.4em .6em;display:flex;justify-content:space-between"><span>Chrome · MacBook</span><span class="tiny">3</span></div>
+            <div style="padding:.4em .6em;display:flex;justify-content:space-between"><span>Firefox · Desktop</span><span class="tiny">2</span></div>
+            <div style="padding:.4em .6em;display:flex;justify-content:space-between"><span>Edge · Work PC</span><span class="tiny">4</span></div>
+            <div style="padding:.4em .6em;display:flex;justify-content:space-between"><span>PWA · iPhone</span><span class="tiny">1</span></div>
+          </div>
+          <div style="margin-top:auto;font-size:1.2em">
+            <span class="btn" style="display:flex;justify-content:center">Install TabSync</span>
+          </div>
+        </aside>
+
+        <!-- scroll column -->
+        <div style="overflow:hidden;position:relative">
+          <div style="position:absolute;top:0;left:0;right:0;padding:1.4em 3.4em;border-bottom:1px solid var(--line);background:var(--glass);display:flex;justify-content:space-between;align-items:center;font-size:1.2em;color:var(--muted)">
+            <span>TabSync — sync tabs across every browser</span>
+            <span>Sign in</span>
+          </div>
+
+          <div style="padding:7em 3.4em 0">
+            <h1 class="h1" style="font-size:4.6em;max-width:16em">Your tabs don't care which browser they're in.</h1>
+            <p class="body-copy" style="font-size:1.25em;max-width:32em;margin-top:1.2em">
+              Chrome, Firefox, Edge, Brave, Opera and your phone read the same list.
+            </p>
+
+            <!-- inline artifact -->
+            <div class="card" style="margin-top:2.2em;padding:1.4em">
+              <div style="display:flex;gap:.6em;align-items:center;font-size:1.15em;margin-bottom:1em">
+                <span class="pill"><span class="dot" style="background:var(--muted)"></span>Search 12 tabs</span>
+                <span class="tiny" style="margin-left:auto">synced just now</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7em">
+                <div style="border:1px solid var(--line);border-radius:8px;padding:.8em;display:flex;flex-direction:column;gap:.5em"><span class="ln-s" style="width:40%"></span><span class="ln"></span></div>
+                <div style="border:1px solid var(--line);border-radius:8px;padding:.8em;display:flex;flex-direction:column;gap:.5em"><span class="ln-s" style="width:52%"></span><span class="ln"></span></div>
+                <div style="border:1px solid var(--line);border-radius:8px;padding:.8em;display:flex;flex-direction:column;gap:.5em"><span class="ln-s" style="width:34%"></span><span class="ln"></span></div>
+                <div style="border:1px solid var(--line);border-radius:8px;padding:.8em;display:flex;flex-direction:column;gap:.5em"><span class="ln-s" style="width:46%"></span><span class="ln"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="pfoot">
+      <span><b>Nails:</b> the strongest "this is a real app" signal available</span>
+      <span><b>Risk:</b> eats horizontal space; rail must collapse to a top bar on phone</span>
+    </p>
+  </section>
+
+  <!-- ============ 03 RELAY ============ -->
+  <section class="proposal">
+    <div class="phead">
+      <span class="pnum">03</span>
+      <h2 class="pname">The relay</h2>
+      <span class="ptag">diagram, not screenshot</span>
+    </div>
+    <p class="pthesis">
+      Show the <b>transfer</b>, not a UI. Three device cards feed a spine, the spine becomes one
+      timeline, and the timeline resolves into the phone. It's the only composition on this list
+      that can only be drawn by a cross-browser product.
+    </p>
+
+    <div class="frame">
+      <div class="canvas" style="font-size:1cqw">
+        <div class="nav" style="padding:1.5em 4em;font-size:1.5em">
+          <div class="brand"><span class="mark" style="width:1.7em;height:1.7em">T</span>TabSync</div>
+          <div class="navlinks" style="font-size:.85em">
+            <span>How it works</span><span>What syncs</span><span>Privacy</span><span>FAQ</span>
+            <span class="btn" style="padding:.5em 1em;margin-left:1.4em">Get started</span>
+          </div>
+        </div>
+
+        <div style="padding:5em 4em 0;text-align:center">
+          <p class="mono" style="margin:0 0 1em;font-size:1.05em">Chrome · Firefox · Edge · Brave · Opera · Phone</p>
+          <h1 class="h1" style="font-size:4.6em;max-width:22em;margin:0 auto">Close the laptop. Keep the tabs.</h1>
+          <p class="body-copy" style="font-size:1.2em;max-width:30em;margin:1em auto 0">
+            Whatever is open, wherever it's open, is waiting on the next screen you pick up.
+          </p>
+        </div>
+
+        <!-- the diagram -->
+        <div style="padding:3.4em 4em 0;display:flex;align-items:center;justify-content:center;gap:2.2em;font-size:1.2em">
+          <div style="display:flex;flex-direction:column;gap:1em">
+            <div class="card" style="padding:1em 1.3em;display:flex;gap:.7em;align-items:center">
+              <span class="dot"></span><span>Work MacBook</span><span class="tiny" style="margin-left:1.6em">Chrome · 3</span>
+            </div>
+            <div class="card" style="padding:1em 1.3em;display:flex;gap:.7em;align-items:center">
+              <span class="dot"></span><span>Home Desktop</span><span class="tiny" style="margin-left:1.6em">Firefox · 2</span>
+            </div>
+            <div class="card" style="padding:1em 1.3em;display:flex;gap:.7em;align-items:center">
+              <span class="dot"></span><span>Work PC</span><span class="tiny" style="margin-left:1.6em">Edge · 4</span>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;align-items:center;gap:.4em;color:var(--line-strong)">
+            <div style="width:5em;height:1px;background:var(--line-strong)"></div>
+            <div style="width:5em;height:1px;background:var(--line-strong)"></div>
+            <div style="width:5em;height:1px;background:var(--line-strong)"></div>
+          </div>
+
+          <div class="card" style="padding:1.3em;display:flex;flex-direction:column;gap:.7em;min-width:18em;border-color:var(--primary-ink)">
+            <p class="mono" style="margin:0;color:var(--primary-ink)">One list</p>
+            <span class="ln"></span><span class="ln" style="width:80%"></span><span class="ln" style="width:65%"></span>
+            <span class="ln-s" style="width:40%;margin-top:.4em"></span>
+          </div>
+
+          <div style="width:5em;height:1px;background:var(--line-strong)"></div>
+
+          <div class="card" style="padding:1.6em 1.1em;display:flex;flex-direction:column;align-items:center;gap:.6em;width:8em">
+            <div style="width:2.6em;height:4.4em;border:1px solid var(--line-strong);border-radius:.6em"></div>
+            <span class="tiny">iPhone</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="pfoot">
+      <span><b>Nails:</b> the H1 and the picture say the same thing</span>
+      <span><b>Risk:</b> diagram-heavy sections below need real content, not more arrows</span>
+    </p>
+  </section>
+
+  <!-- ============ 04 PALETTE ============ -->
+  <section class="proposal">
+    <div class="phead">
+      <span class="pnum">04</span>
+      <h2 class="pname">The palette is the hero</h2>
+      <span class="ptag">feature-first</span>
+    </div>
+    <p class="pthesis">
+      Lead with <b>⌘K</b> — the one thing no browser does for you. A giant search field, live results
+      underneath, headline reduced to a single line above it. The rest of the page is short because
+      the first screen already proved the product.
+    </p>
+
+    <div class="frame">
+      <div class="canvas" style="font-size:1cqw">
+        <div class="nav" style="padding:1.5em 4em;font-size:1.5em">
+          <div class="brand"><span class="mark" style="width:1.7em;height:1.7em">T</span>TabSync</div>
+          <div class="navlinks" style="font-size:.85em"><span>How it works</span><span>Privacy</span><span>FAQ</span><span class="btn" style="padding:.5em 1em;margin-left:1.4em">Get started</span></div>
+        </div>
+
+        <div style="padding:4.4em 4em 0;max-width:70em">
+          <p class="mono" style="margin:0 0 1em;font-size:1.05em">Cross-browser tab sync · free</p>
+          <h1 class="h1" style="font-size:3.4em">One search field for every tab you own.</h1>
+        </div>
+
+        <!-- the palette -->
+        <div class="card" style="margin:1.8em 4em 0;padding:0;overflow:hidden;box-shadow:0 24px 60px -34px rgba(0,0,0,.5)">
+          <div style="padding:1.2em 1.4em;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:1em;font-size:1.6em">
+            <span style="width:1em;height:1em;border:2px solid var(--primary-ink);border-radius:99px"></span>
+            <span style="color:var(--fg)">mdn permissions</span>
+            <span style="width:1px;height:1.3em;background:var(--primary-ink)"></span>
+            <span class="pill" style="margin-left:auto;font-size:.5em">⌘K</span>
+          </div>
+          <div style="padding:.6em 0">
+            <p class="mono" style="margin:.8em 1.6em .5em">Open tabs · 2</p>
+            <div style="padding:.6em 1.4em;display:flex;gap:1em;align-items:center;background:rgba(22,117,105,.08);border-left:2px solid var(--primary-ink)">
+              <span class="dot"></span>
+              <span style="flex:1">MDN · WebExtensions permissions API</span>
+              <span class="tiny">Firefox</span>
+              <span class="tiny">5h</span>
+            </div>
+            <div style="padding:.6em 1.4em;display:flex;gap:1em;align-items:center">
+              <span class="dot" style="background:var(--muted)"></span>
+              <span style="flex:1">Chrome permissions policy — Manifest V3</span>
+              <span class="tiny">Chrome</span>
+              <span class="tiny">1d</span>
+            </div>
+            <p class="mono" style="margin:1em 1.6em .5em">Archived · 1</p>
+            <div style="padding:.6em 1.4em;display:flex;gap:1em;align-items:center;color:var(--muted)">
+              <span class="dot" style="background:var(--line-strong)"></span>
+              <span style="flex:1">Optional permissions RFC</span>
+              <span class="tiny">Edge</span>
+              <span class="tiny">3d</span>
+            </div>
+          </div>
+          <div style="padding:.7em 1.4em;border-top:1px solid var(--line);display:flex;gap:1.4em;font-size:.8em;color:var(--muted)">
+            <span>↑↓ navigate</span><span>↵ open</span><span>⌘⇧O archive</span><span style="margin-left:auto">Chrome · Firefox · Edge · Brave · Opera</span>
+          </div>
+        </div>
+
+        <div style="padding:1.8em 4em;display:flex;gap:1em;align-items:center;font-size:1.2em;color:var(--muted)">
+          <span class="btn">Add to Chrome</span>
+          <span class="btn btn-ghost">Open the web app</span>
+          <span style="margin-left:1em">Free · no 60-tab paywall</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="pfoot">
+      <span><b>Nails:</b> proves the best feature in one screen with zero claims</span>
+      <span><b>Risk:</b> needs the palette to be interactive on the real page or it cheapens</span>
+    </p>
+  </section>
+
+  <!-- ============ 05 EDITORIAL ============ -->
+  <section class="proposal">
+    <div class="phead">
+      <span class="pnum">05</span>
+      <h2 class="pname">The quiet page</h2>
+      <span class="ptag">editorial, no artifact</span>
+    </div>
+    <p class="pthesis">
+      Opposite bet: almost <b>no product imagery</b>. Oversized type, thin rules, one narrow column,
+      and a tiny inset artifact as evidence rather than decoration. Reads like a tool made by people
+      who don't need to sell you.
+    </p>
+
+    <div class="frame">
+      <div class="canvas" style="font-size:1cqw">
+        <div style="padding:2em 4em;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);font-size:1.2em">
+          <div class="brand" style="font-weight:600">TabSync</div>
+          <div style="display:flex;gap:1.6em;color:var(--muted)">
+            <span>How it works</span><span>Privacy</span><span>FAQ</span><span>Sign in</span><span style="color:var(--fg);font-weight:600">Get started →</span>
+          </div>
+        </div>
+
+        <div style="padding:6em 4em 0;display:grid;grid-template-columns:1.55fr 1fr;gap:4em;align-items:start">
+          <div>
+            <p class="mono" style="margin:0 0 1.4em;font-size:1.05em">Cross-browser tab sync</p>
+            <h1 class="h1" style="font-size:5.2em">Tabs are the last thing <br>that never leaves the room.</h1>
+            <div style="display:flex;gap:2.4em;margin-top:2.6em;font-size:1.15em">
+              <div style="max-width:16em">
+                <p style="margin:0 0 .4em;font-weight:600">Built for five browsers</p>
+                <p class="body-copy" style="font-size:.94em">Chrome, Firefox, Edge, Brave, Opera and a PWA. One account, one list.</p>
+              </div>
+              <div style="max-width:16em">
+                <p style="margin:0 0 .4em;font-weight:600">Minimal by construction</p>
+                <p class="body-copy" style="font-size:.94em">No host permissions. No script injection. One-click deletion.</p>
+              </div>
+            </div>
+            <div style="margin-top:2.4em;display:flex;gap:.8em;font-size:1.2em">
+              <span class="btn">Add to Chrome</span>
+              <span class="btn btn-ghost">Open the web app</span>
+            </div>
+          </div>
+
+          <div style="padding-top:1em">
+            <div class="card" style="padding:1.1em;font-size:1.05em">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.9em">
+                <span class="tiny mono" style="font-size:.9em">Open tabs · 5</span>
+                <span class="tiny">2 min ago</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:.75em">
+                <div style="display:flex;gap:.5em;align-items:center"><span class="dot"></span><span style="flex:1" class="ln"></span><span class="tiny">12m</span></div>
+                <div style="display:flex;gap:.5em;align-items:center"><span class="dot"></span><span style="flex:1" class="ln" style="width:80%"></span><span class="tiny">1h</span></div>
+                <div style="display:flex;gap:.5em;align-items:center"><span class="dot"></span><span style="flex:1" class="ln" style="width:65%"></span><span class="tiny">3h</span></div>
+                <div style="display:flex;gap:.5em;align-items:center"><span class="dot" style="background:var(--muted)"></span><span style="flex:1" class="ln" style="width:74%"></span><span class="tiny">5h</span></div>
+              </div>
+            </div>
+            <p class="tiny" style="margin:1em 0 0">The web app, reading what the extension wrote.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="pfoot">
+      <span><b>Nails:</b> zero generic-ness; nothing on the page is a card you've seen before</span>
+      <span><b>Risk:</b> sells the idea, not the app — weakest conversion for cold traffic</span>
+    </p>
+  </section>
+
+  <hr style="border:0;border-top:1px solid var(--line);margin:0 0 28px">
+  <p class="lede" style="margin:0">
+    <b>My pick:</b> 02 for the fold — the persistent app rail is the one thing here that no
+    competitor can copy without shipping a real product — with 01's tab-field wallpaper behind
+    the hero text and 04's palette reused as the first thing below the fold. 03 belongs as the
+    "how it works" band, not the hero.
+  </p>
+</div>
+</body>
+</html>

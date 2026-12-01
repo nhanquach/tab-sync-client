@@ -1,0 +1,765 @@
+import React, { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  Archive,
+  ArrowRight,
+  ArrowUpRight,
+  Bookmark,
+  ChevronDown,
+  Command,
+  HardDriveDownload,
+  KeyRound,
+  Layers,
+  Laptop,
+  Search,
+  Settings,
+  ShieldCheck,
+  Smartphone,
+  StickyNote,
+  Trash2,
+  X,
+} from "lucide-react";
+
+import { ROUTES } from "../routes";
+import { Button } from "@/components/ui/button";
+import Backdrop from "../components/Backdrop";
+import LogoWithTabSync from "../components/LogoWithTabSync";
+import { BROWSERS, BrowserMark } from "../components/BrowserMark";
+import { DeviceChip, DevicePill } from "../components/DeviceIcon";
+import { cn } from "@/lib/utils";
+
+const CHROME_STORE_URL =
+  "https://chromewebstore.google.com/detail/tabsync/bokjahifgpgcilgpmhmaammkjmhbmjbc";
+const FIREFOX_STORE_URL =
+  "https://addons.mozilla.org/en-US/firefox/addon/tabsync-your-tabs-everywhere/";
+
+type PreviewTab = { title: string; domain: string; ago: string };
+
+type PreviewDevice = {
+  id: string;
+  name: string;
+  browser: string;
+  tabs: PreviewTab[];
+};
+
+const PREVIEW_DEVICES: PreviewDevice[] = [
+  {
+    id: "chrome",
+    name: "Work MacBook",
+    browser: "Chrome",
+    tabs: [
+      { title: "Supabase Row Level Security Guide", domain: "supabase.com", ago: "12m" },
+      { title: "PR #142 — Cross-browser sync queue", domain: "github.com", ago: "1h" },
+      { title: "Q4 Architecture RFC", domain: "notion.so", ago: "3h" },
+    ],
+  },
+  {
+    id: "firefox",
+    name: "Home Desktop",
+    browser: "Firefox",
+    tabs: [
+      { title: "MDN WebExtensions Permissions API", domain: "developer.mozilla.org", ago: "5h" },
+      { title: "Tailwind CSS Glassmorphism Patterns", domain: "tailwindcss.com", ago: "1d" },
+    ],
+  },
+];
+
+const PREVIEW_VIEWS = [
+  { id: "open", label: "Open tabs", icon: Layers },
+  { id: "archived", label: "Archived", icon: Archive },
+  { id: "notes", label: "Notes", icon: StickyNote },
+  { id: "bookmarks", label: "Bookmarks", icon: Bookmark },
+  { id: "settings", label: "Settings", icon: Settings },
+];
+
+const HOW_IT_WORKS = [
+  {
+    title: "Install the extension, sign in once",
+    icon: Laptop,
+    body: "Manifest V3 on Chrome, Edge, Brave and Opera, Firefox Add-ons on Firefox. It reads tab titles and URLs, nothing else, and writes them to your account.",
+  },
+  {
+    title: "Open the same account anywhere else",
+    icon: Smartphone,
+    body: "Another browser, or the web app installed as a PWA on iOS and Android. Every device's tabs land in one list, grouped by the device they came from.",
+  },
+  {
+    title: "Search all of it with ⌘K",
+    icon: Command,
+    body: "Open tabs on every device, archived tabs, bookmark backups, notes and app commands from one field — so you stop retracing your steps.",
+  },
+];
+
+const SYNC_ROWS = [
+  {
+    item: "Open tabs",
+    detail: "Title, URL, device, last active",
+    where: "live",
+    icon: Layers,
+  },
+  {
+    item: "Archived tabs",
+    detail: "Tabs closed somewhere you can't get back to",
+    where: "90 days",
+    icon: Archive,
+  },
+  {
+    item: "Bookmark backups",
+    detail: "Snapshots you trigger per browser",
+    where: "your account",
+    icon: Bookmark,
+  },
+  {
+    item: "Notes",
+    detail: "One per browser, plus app-wide notes",
+    where: "your account",
+    icon: StickyNote,
+  },
+  {
+    item: "Browser history",
+    detail: "Full export, run on your machine",
+    where: "local file",
+    icon: HardDriveDownload,
+  },
+];
+
+const PRIVACY_ROWS = [
+  {
+    item: "Host permissions",
+    detail: "No <all_urls>, no blanket access, nothing injected into your pages",
+    where: "none",
+    icon: ShieldCheck,
+  },
+  {
+    item: "Optional permissions",
+    detail: "Bookmarks and history, requested per job and revoked when it finishes",
+    where: "per job",
+    icon: KeyRound,
+  },
+  {
+    item: "History export",
+    detail: "Written to a file on your device, never uploaded",
+    where: "local",
+    icon: HardDriveDownload,
+  },
+  {
+    item: "Account deletion",
+    detail: "Devices, opened and archived tabs, bookmarks and notes, wiped at once",
+    where: "1 click",
+    icon: Trash2,
+  },
+];
+
+const FAQ_ITEMS = [
+  {
+    question: "Which browsers and devices are supported?",
+    answer:
+      "Chrome, Firefox, Microsoft Edge, Opera and Brave through the Manifest V3 extension, plus any phone or tablet through the web app, installable as a PWA on iOS and Android.",
+  },
+  {
+    question: "What are the free limits and retention policy?",
+    answer:
+      "Free, with no 60-tab paywall. Archived tabs follow a rolling window of 90 days or 2,000 archived tabs per user, and open tabs from devices idle for more than 60 days are cleaned up automatically.",
+  },
+  {
+    question: "Can I export my data and take it with me?",
+    answer:
+      "Yes. Bookmark backups can be browsed and downloaded at any time, and browser history exports run entirely in your browser without ever uploading your history.",
+  },
+  {
+    question: "How is TabSync different from native Chrome or Firefox Sync?",
+    answer:
+      "Native sync keeps you inside one vendor. TabSync crosses browser engines — Chrome at work, Firefox at home, the PWA on your phone — with one ⌘K search, archived tab history, bookmark snapshots and per-browser notes.",
+  },
+];
+
+const SUPPORTED = "Chrome · Edge · Brave · Opera · Firefox · iOS · Android";
+
+const highlightMatch = (text: string, query: string): React.ReactNode => {
+  if (!query) return text;
+  const index = text.toLowerCase().indexOf(query);
+  if (index === -1) return text;
+
+  return (
+    <>
+      {text.slice(0, index)}
+      <mark className="rounded-sm bg-primary px-0.5 text-primary-foreground">
+        {text.slice(index, index + query.length)}
+      </mark>
+      {text.slice(index + query.length)}
+    </>
+  );
+};
+
+/** Neutral icon tile: same 28px shape as .icon-tile, without the per-item hue. */
+const IconTile: React.FC<{ icon: React.ElementType; className?: string }> = ({ icon: Icon, className }) => (
+  <span
+    className={cn(
+      "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent text-muted-foreground",
+      className
+    )}
+    aria-hidden
+  >
+    <Icon className="h-4 w-4" />
+  </span>
+);
+
+const Landing: React.FC = () => {
+  const isFirefox = useMemo(
+    () => typeof navigator !== "undefined" && /firefox/i.test(navigator.userAgent),
+    []
+  );
+
+  const primaryStore = isFirefox
+    ? { label: "Add to Firefox", href: FIREFOX_STORE_URL, otherLabel: "Chrome, Edge, Brave & Opera", otherHref: CHROME_STORE_URL }
+    : { label: "Add to Chrome", href: CHROME_STORE_URL, otherLabel: "Firefox Add-ons", otherHref: FIREFOX_STORE_URL };
+
+  const [previewQuery, setPreviewQuery] = useState("");
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  const normalizedQuery = previewQuery.trim().toLowerCase();
+
+  const filteredDevices = useMemo(() => {
+    if (!normalizedQuery) return PREVIEW_DEVICES;
+    return PREVIEW_DEVICES.map((device) => ({
+      ...device,
+      tabs: device.tabs.filter(
+        (tab) =>
+          tab.title.toLowerCase().includes(normalizedQuery) ||
+          tab.domain.toLowerCase().includes(normalizedQuery) ||
+          device.name.toLowerCase().includes(normalizedQuery)
+      ),
+    })).filter((device) => device.tabs.length > 0);
+  }, [normalizedQuery]);
+
+  const tabTotal = filteredDevices.reduce((sum, device) => sum + device.tabs.length, 0);
+
+  return (
+    <div className="relative isolate min-h-screen text-foreground">
+      <Backdrop />
+
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2 focus:text-sm"
+      >
+        Skip to content
+      </a>
+
+      <header className="glass-bar glass-bar-top sticky top-0 z-40">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
+          <div className="flex items-center gap-7">
+            <Link
+              to={ROUTES.LANDING}
+              className="inline-flex rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              aria-label="TabSync home"
+            >
+              <LogoWithTabSync />
+            </Link>
+            <nav
+              aria-label="Primary"
+              className="hidden items-center gap-1 text-[13px] text-muted-foreground md:flex"
+            >
+              {[
+                { href: "#how", label: "How it works" },
+                { href: "#syncs", label: "What syncs" },
+                { href: "#privacy", label: "Privacy" },
+                { href: "#faq", label: "FAQ" },
+              ].map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="rounded-lg px-2 py-1.5 transition-colors hover:bg-accent/70 hover:text-foreground"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <Button variant="ghost" size="sm" asChild>
+              <Link to={ROUTES.SIGN_IN}>Sign in</Link>
+            </Button>
+            <Button size="sm" asChild className="px-3.5">
+              <Link to={ROUTES.SIGN_UP}>Get started</Link>
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main id="main">
+        {/* Hero */}
+        <section className="mx-auto max-w-6xl px-4 pb-10 pt-12 sm:px-6 md:pb-14 md:pt-20">
+          <div className="grid gap-9 md:grid-cols-12 md:items-end">
+            <div className="md:col-span-7">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-primary-ink">
+                Cross-browser tab sync
+              </p>
+              <h1 className="mt-3 text-balance text-[clamp(2.1rem,4.6vw,3.5rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
+                Open a tab in{" "}
+                <span
+                  className="inline-flex flex-wrap items-center gap-1.5 align-middle sm:gap-2"
+                  aria-hidden
+                >
+                  {BROWSERS.map((browser) => (
+                    <span
+                      key={browser.id}
+                      title={browser.label}
+                      className="glass inline-flex h-[0.95em] w-[0.95em] items-center justify-center rounded-[30%] sm:h-[1.05em] sm:w-[1.05em]"
+                    >
+                      <BrowserMark
+                        browser={browser}
+                        className="h-[62%] w-[62%]"
+                      />
+                    </span>
+                  ))}
+                </span>{" "}
+                <span className="sr-only">
+                  Chrome, Firefox, Microsoft Edge, Brave and Opera,{" "}
+                </span>
+                and find it on your phone.
+              </h1>
+            </div>
+
+            <div className="md:col-span-5">
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                TabSync moves open tabs, bookmark backups and notes between Chrome, Firefox,
+                Edge, Brave, Opera and your phone. One search over all of it.
+              </p>
+
+              <div className="mt-5 flex flex-wrap gap-2">
+                <Button asChild className="h-10 gap-2 px-4">
+                  <a href={primaryStore.href} target="_blank" rel="noopener noreferrer">
+                    {primaryStore.label}
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                  </a>
+                </Button>
+                <Button variant="outline" asChild className="h-10 gap-2 px-4">
+                  <Link to={ROUTES.SIGN_IN}>
+                    Open the web app
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                  </Link>
+                </Button>
+              </div>
+
+              <p className="mt-3 text-xs text-muted-foreground">
+                Free.{" "}
+                <a
+                  href={primaryStore.otherHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-primary-ink underline-offset-4 transition-colors hover:underline"
+                >
+                  Also on {primaryStore.otherLabel}
+                </a>
+                .
+              </p>
+            </div>
+          </div>
+
+          {/* The app, at landing scale */}
+          <div className="glass-strong mt-9 overflow-hidden rounded-2xl md:mt-12">
+            <div className="grid lg:grid-cols-[216px_minmax(0,1fr)]">
+              {/* Sidebar, same language as Home */}
+              <aside className="border-b border-border p-3 lg:border-b-0 lg:border-r">
+                <div className="hidden items-center justify-between px-1 pb-3 lg:flex">
+                  <LogoWithTabSync className="text-sm" markClassName="h-6 w-6 rounded-[7px]" />
+                  <span className="kbd" aria-hidden>⌘K</span>
+                </div>
+
+                <div className="hidden space-y-0.5 lg:block">
+                  {PREVIEW_VIEWS.map((view, index) => {
+                    const Icon = view.icon;
+                    const active = index === 0;
+                    return (
+                      <div key={view.id} className={cn("nav-item", active && "nav-item-active")}>
+                        <Icon className="h-4 w-4 shrink-0" aria-hidden />
+                        <span className="min-w-0 flex-1 truncate">{view.label}</span>
+                        {active && (
+                          <span className="rounded-md bg-primary px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-primary-foreground">
+                            {tabTotal}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <p className="section-label px-1 lg:mt-4">Devices</p>
+                <div className="mt-1 space-y-0.5">
+                  {PREVIEW_DEVICES.map((device) => {
+                    const dim = normalizedQuery !== "" && !filteredDevices.some((d) => d.id === device.id);
+                    return (
+                      <div
+                        key={device.id}
+                        className={cn("row h-8 text-xs transition-opacity", dim && "opacity-40")}
+                      >
+                        <DeviceChip name={device.name} size="sm" />
+                        <span className="min-w-0 flex-1 truncate">{device.name}</span>
+                        <DevicePill name={device.name}>
+                          {filteredDevices.find((d) => d.id === device.id)?.tabs.length ?? 0}
+                        </DevicePill>
+                      </div>
+                    );
+                  })}
+                </div>
+              </aside>
+
+              {/* Tabs view */}
+              <div className="min-w-0 p-3 sm:p-4">
+                <div className="flex items-center gap-2">
+                  <div className="focus-ring flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-border bg-card/80 px-2.5">
+                    <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                    <input
+                      type="text"
+                      value={previewQuery}
+                      onChange={(event) => setPreviewQuery(event.target.value)}
+                      placeholder="Search tabs, domains and notes"
+                      aria-label="Filter preview tabs and notes"
+                      className="min-w-0 flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
+                    />
+                    {previewQuery ? (
+                      <button
+                        type="button"
+                        onClick={() => setPreviewQuery("")}
+                        aria-label="Clear preview search"
+                        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                    ) : null}
+                  </div>
+                  <span className="hidden shrink-0 items-center gap-1.5 text-[11px] text-muted-foreground sm:inline-flex">
+                    <span className="h-1.5 w-1.5 rounded-full bg-primary-ink" aria-hidden />
+                    synced just now
+                  </span>
+                </div>
+
+                {filteredDevices.length === 0 ? (
+                  <div className="mt-3 rounded-xl border border-dashed border-border px-4 py-10 text-center">
+                    <p className="text-xs text-muted-foreground">
+                      Nothing matches &ldquo;{previewQuery}&rdquo;.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewQuery("")}
+                      className="mt-2 text-xs font-medium text-primary-ink underline-offset-4 hover:underline"
+                    >
+                      Clear search
+                    </button>
+                  </div>
+                ) : (
+                  filteredDevices.map((device) => (
+                    <div key={device.id} className="mt-4">
+                      <div className="mb-2 flex items-center gap-2 px-0.5">
+                        <DeviceChip name={device.name} />
+                        <span className="min-w-0 flex-1 truncate text-xs font-semibold">
+                          {highlightMatch(device.name, normalizedQuery)}
+                        </span>
+                        <span className="shrink-0 text-[11px] text-muted-foreground">
+                          {device.browser}
+                        </span>
+                        <DevicePill name={device.name}>{device.tabs.length}</DevicePill>
+                      </div>
+
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {device.tabs.map((tab) => (
+                          <div
+                            key={tab.title}
+                            className="glass flex min-w-0 flex-col gap-1.5 rounded-xl p-3 transition-colors hover:bg-accent/60"
+                          >
+                            <div className="flex min-w-0 items-center gap-2">
+                              <span
+                                className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary-ink/70"
+                                aria-hidden
+                              />
+                              <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                                {highlightMatch(tab.domain, normalizedQuery)}
+                              </span>
+                              <span className="shrink-0 text-[11px] text-muted-foreground">
+                                {tab.ago}
+                              </span>
+                            </div>
+                            <p className="line-clamp-2 min-w-0 text-sm font-medium leading-snug">
+                              {highlightMatch(tab.title, normalizedQuery)}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-3 flex flex-col gap-1 text-[11px] text-muted-foreground sm:flex-row sm:items-baseline sm:justify-between">
+            <p>The web app, reading the same data the extension writes. Type above to filter.</p>
+            <p className="shrink-0">{SUPPORTED}</p>
+          </div>
+        </section>
+
+        {/* How it works */}
+        <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12 sm:px-6 md:py-16">
+          <div className="grid gap-8 md:grid-cols-12 md:gap-10">
+            <div className="md:col-span-4">
+              <h2 className="text-balance text-2xl font-semibold leading-tight tracking-[-0.02em] sm:text-3xl">
+                How it works
+              </h2>
+              <p className="mt-3 max-w-[34ch] text-sm leading-relaxed text-muted-foreground">
+                Three steps, once per device. After that you stop thinking about tabs.
+              </p>
+            </div>
+
+            <div className="settings-group md:col-span-8">
+              {HOW_IT_WORKS.map((item) => (
+                <div key={item.title} className="settings-row items-start gap-3 py-3.5">
+                  <IconTile icon={item.icon} className="mt-0.5" />
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-medium">{item.title}</h3>
+                    <p className="mt-0.5 max-w-[58ch] text-xs leading-relaxed text-muted-foreground">
+                      {item.body}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* What syncs */}
+        <section id="syncs" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12 sm:px-6 md:py-16">
+          <div className="grid gap-8 md:grid-cols-12 md:gap-10">
+            <div className="md:col-span-4">
+              <h2 className="text-balance text-2xl font-semibold leading-tight tracking-[-0.02em] sm:text-3xl">
+                What syncs, and where it lives
+              </h2>
+              <p className="mt-3 max-w-[34ch] text-sm leading-relaxed text-muted-foreground">
+                Five things cross devices. Cookies, passwords and page contents never leave the
+                browser that owns them.
+              </p>
+            </div>
+
+            <div className="settings-group md:col-span-8">
+              {SYNC_ROWS.map((row) => (
+                <div key={row.item} className="settings-row gap-3">
+                  <IconTile icon={row.icon} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm">{row.item}</p>
+                    <p className="truncate text-xs text-muted-foreground">{row.detail}</p>
+                  </div>
+                  <span className="shrink-0 text-[11px] text-muted-foreground">{row.where}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Privacy */}
+        <section id="privacy" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12 sm:px-6 md:py-16">
+          <div className="grid gap-8 md:grid-cols-12 md:gap-10">
+            <div className="md:col-span-4">
+              <h2 className="text-balance text-2xl font-semibold leading-tight tracking-[-0.02em] sm:text-3xl">
+                Permissions, spelled out
+              </h2>
+              <p className="mt-3 max-w-[34ch] text-sm leading-relaxed text-muted-foreground">
+                Tab sync needs less access than a password manager. Here is the whole list.
+              </p>
+              <Button variant="outline" size="sm" asChild className="mt-5 gap-2">
+                <Link to={ROUTES.PRIVACY}>
+                  Read the Privacy Policy
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                </Link>
+              </Button>
+            </div>
+
+            <div className="settings-group md:col-span-8">
+              {PRIVACY_ROWS.map((row) => (
+                <div key={row.item} className="settings-row items-start gap-3 py-3">
+                  <IconTile icon={row.icon} className="mt-0.5" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm">{row.item}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                      {row.detail}
+                    </p>
+                  </div>
+                  <span className="shrink-0 pt-1 text-[11px] font-medium text-primary-ink">
+                    {row.where}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12 sm:px-6 md:py-16">
+          <div className="grid gap-8 md:grid-cols-12 md:gap-10">
+            <div className="md:col-span-4">
+              <h2 className="text-2xl font-semibold leading-tight tracking-[-0.02em] sm:text-3xl">FAQ</h2>
+              <p className="mt-3 max-w-[34ch] text-sm leading-relaxed text-muted-foreground">
+                Still curious? The{" "}
+                <Link
+                  to={ROUTES.PRIVACY}
+                  className="font-medium text-primary-ink underline-offset-4 hover:underline"
+                >
+                  Privacy Policy
+                </Link>{" "}
+                and{" "}
+                <Link
+                  to={ROUTES.TERMS}
+                  className="font-medium text-primary-ink underline-offset-4 hover:underline"
+                >
+                  Terms
+                </Link>{" "}
+                cover the rest.
+              </p>
+            </div>
+
+            <div className="settings-group md:col-span-8">
+              {FAQ_ITEMS.map((item, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div key={item.question}>
+                    <h3>
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaq(isOpen ? null : idx)}
+                        aria-expanded={isOpen}
+                        aria-controls={`faq-answer-${idx}`}
+                        className="flex w-full items-center justify-between gap-4 px-3 py-3.5 text-left text-sm font-medium transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <span className="min-w-0">{item.question}</span>
+                        <ChevronDown
+                          className={cn(
+                            "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200",
+                            isOpen && "rotate-180 text-primary-ink"
+                          )}
+                          aria-hidden
+                        />
+                      </button>
+                    </h3>
+                    {isOpen && (
+                      <p
+                        id={`faq-answer-${idx}`}
+                        className="animate-in fade-in slide-in-from-top-1 max-w-[64ch] px-3 pb-4 text-xs leading-relaxed text-muted-foreground duration-200"
+                      >
+                        {item.answer}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 md:pb-20">
+          <div className="glass-strong rounded-2xl p-6 sm:p-9">
+            <div className="grid items-end gap-7 md:grid-cols-12">
+              <div className="md:col-span-7">
+                <h2 className="text-balance text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-[2rem]">
+                  Stop emailing links to yourself.
+                </h2>
+                <p className="mt-2.5 max-w-[46ch] text-sm leading-relaxed text-muted-foreground">
+                  Install TabSync on your browsers and pick up where you left off, in one search.
+                </p>
+              </div>
+              <div className="flex flex-col gap-2 sm:flex-row md:col-span-5 md:justify-end">
+                <Button asChild className="h-10 gap-2 px-4">
+                  <a href={primaryStore.href} target="_blank" rel="noopener noreferrer">
+                    {primaryStore.label}
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                  </a>
+                </Button>
+                <Button variant="outline" asChild className="h-10 gap-2 px-4">
+                  <Link to={ROUTES.SIGN_IN}>
+                    Open the web app
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                  </Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="glass-bar glass-bar-bottom">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+          <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
+            <div className="max-w-xs">
+              <LogoWithTabSync />
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                Cross-browser tab sync, built on minimal permissions. Manifest V3 extension and a
+                web app.
+              </p>
+            </div>
+
+            <nav aria-label="Footer" className="grid grid-cols-2 gap-x-10 gap-y-6 text-xs sm:grid-cols-3">
+              <div className="flex flex-col items-start gap-2">
+                <p className="font-semibold text-foreground">Product</p>
+                <a href="#how" className="text-muted-foreground transition-colors hover:text-primary-ink">
+                  How it works
+                </a>
+                <a href="#syncs" className="text-muted-foreground transition-colors hover:text-primary-ink">
+                  What syncs
+                </a>
+                <a href="#privacy" className="text-muted-foreground transition-colors hover:text-primary-ink">
+                  Privacy
+                </a>
+                <a href="#faq" className="text-muted-foreground transition-colors hover:text-primary-ink">
+                  FAQ
+                </a>
+              </div>
+              <div className="flex flex-col items-start gap-2">
+                <p className="font-semibold text-foreground">Install</p>
+                <a
+                  href={CHROME_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground transition-colors hover:text-primary-ink"
+                >
+                  Chrome Web Store
+                </a>
+                <a
+                  href={FIREFOX_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground transition-colors hover:text-primary-ink"
+                >
+                  Firefox Add-ons
+                </a>
+                <Link to={ROUTES.SIGN_IN} className="text-muted-foreground transition-colors hover:text-primary-ink">
+                  Web app
+                </Link>
+              </div>
+              <div className="flex flex-col items-start gap-2">
+                <p className="font-semibold text-foreground">Account</p>
+                <Link to={ROUTES.SIGN_IN} className="text-muted-foreground transition-colors hover:text-primary-ink">
+                  Sign in
+                </Link>
+                <Link to={ROUTES.SIGN_UP} className="text-muted-foreground transition-colors hover:text-primary-ink">
+                  Sign up
+                </Link>
+                <Link to={ROUTES.PRIVACY} className="text-muted-foreground transition-colors hover:text-primary-ink">
+                  Privacy Policy
+                </Link>
+                <Link to={ROUTES.TERMS} className="text-muted-foreground transition-colors hover:text-primary-ink">
+                  Terms
+                </Link>
+              </div>
+            </nav>
+          </div>
+
+          <div className="mt-8 flex flex-col gap-2 border-t border-border pt-5 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+            <span>© {new Date().getFullYear()} TabSync</span>
+            <span>{SUPPORTED}</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default Landing;
