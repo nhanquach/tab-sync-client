@@ -250,8 +250,11 @@
   left: 10px;
   top: 150px;
   width: 300px;
-  opacity: var(--e4);
-  transform: translate3d(0, calc((1 - var(--e4)) * 24px), 60px);
+  /* --out: the palette keeps falling, leaving the pin at the bottom right as the scene hands over
+     to FeatureStage, which catches it at the top of its window. One downward move, two sections. */
+  --out: clamp(0, calc((var(--p) - 0.9) / 0.1), 1);
+  opacity: calc(var(--e4) * (1 - var(--out) * 0.45));
+  transform: translate3d(0, calc((1 - var(--e4)) * 24px + var(--out) * 320px), 60px);
   pointer-events: none;
 }
 

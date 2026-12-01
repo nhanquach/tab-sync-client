@@ -25,6 +25,8 @@
   --b2: clamp(0, calc((var(--p) - 0.28) / 0.25), 1);
   --b3: clamp(0, calc((var(--p) - 0.53) / 0.25), 1);
   --b4: clamp(0, calc((var(--p) - 0.78) / 0.22), 1);
+  /* --head runs across the whole first beat instead of the usual 0.04 snap, so ⌘K can travel in. */
+  --head: clamp(0, calc(var(--p) / 0.16), 1);
   height: 300vh;
 }
 
@@ -135,13 +137,15 @@
   left: 1.25rem;
   right: 1.25rem;
   top: 1.5rem;
+  max-width: 360px;
   border-radius: 0.75rem;
   border: 1px solid var(--glass-border);
   background: hsl(var(--card));
   box-shadow: 0 12px 30px -18px hsl(var(--shadow-color) / 0.4);
   padding: 0.375rem;
   opacity: var(--on);
-  transform: translateY(calc((1 - var(--on)) * -12px)) scale(calc(0.98 + var(--on) * 0.02));
+  /* Picks up the downward drop the previous scene ended on: in from above, settling onto the list. */
+  transform: translateY(calc((1 - var(--head)) * -96px));
 }
 .fs-result {
   opacity: clamp(0, calc(var(--on) * 2.2 - var(--i)), 1);
