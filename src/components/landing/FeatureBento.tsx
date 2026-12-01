@@ -72,8 +72,17 @@ const PANES: { key: string; node: React.ReactNode }[] = [
     node: (
       <div className="fs-pane">
         <div className="space-y-1">
-          {["Flights to Lisbon — March", "Team offsite, shortlist", "Train times to see Mum"].map((title) => (
-            <div key={title} className="flex items-center gap-2 opacity-40">
+          {[
+            "Flights to Lisbon — March",
+            "Team offsite, shortlist",
+            "Train times to see Mum",
+            "Refund form — order 8812",
+            "Sofa measurements",
+            "Bike service — March",
+            "House insurance renewal",
+            "Lisbon — where to eat",
+          ].map((title) => (
+            <div key={title} className="fs-row flex items-center gap-2 opacity-40">
               <span className="h-1 w-1 rounded-full bg-primary-ink/60" />
               <span className="truncate text-[10px] text-muted-foreground">{title}</span>
             </div>
@@ -121,10 +130,14 @@ const PANES: { key: string; node: React.ReactNode }[] = [
             ["Lisbon — where to eat", "Home Desktop · 6h"],
             ["Sofa measurements", "Phone · 1d"],
             ["Bike service — March", "Work MacBook · 3d"],
+            ["Train times to see Mum", "Phone · 5d"],
+            ["Recycling collection days", "Home Desktop · 6d"],
+            ["Passport renewal", "Phone · 1w"],
+            ["Offsite: who owes what", "Work PC · 1w"],
           ].map(([title, meta], i) => (
             <div
               key={title}
-              className={`flex items-center gap-2 rounded-md border border-border px-1.5 py-1 ${i === 1 ? "bg-primary/15" : ""}`}
+              className={`fs-row flex items-center gap-2 rounded-md border border-border px-1.5 py-1 ${i === 1 ? "bg-primary/15" : ""}`}
             >
               <span className="h-1 w-1 shrink-0 rounded-full bg-primary-ink/60" />
               <span className="min-w-0 flex-1 truncate text-[10px]">{title}</span>
@@ -147,8 +160,13 @@ const PANES: { key: string; node: React.ReactNode }[] = [
           <span className="rounded bg-accent px-1.5 py-0.5 text-[9px] text-muted-foreground">+ New</span>
         </div>
         <div className="mt-2 space-y-1">
-          {["Lisbon: check visas", "Bike service: which parts"].map((title, i) => (
-            <div key={title} className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+          {[
+            "Lisbon: check visas",
+            "Bike service: which parts",
+            "Offsite: who owes what",
+            "Standing desk: which model",
+          ].map((title, i) => (
+            <div key={title} className="fs-row flex items-center gap-1.5 text-[10px] text-muted-foreground">
               <span className={`h-1 w-1 rounded-full ${i === 0 ? "bg-primary-ink" : "bg-muted-foreground/40"}`} />
               <span className="truncate">{title}</span>
             </div>
@@ -160,6 +178,11 @@ const PANES: { key: string; node: React.ReactNode }[] = [
             <p>## Before booking</p>
             <p>- passport valid to Oct</p>
             <p>- **ETIAS** from next year</p>
+            <p>- travel insurance quote</p>
+            <p>- plug adapter, type F</p>
+            <p>- half-day train to Sintra</p>
+            <p>- book the tiles museum</p>
+            <p>- print boarding passes</p>
           </div>
         </div>
       </div>
@@ -178,8 +201,11 @@ const PANES: { key: string; node: React.ReactNode }[] = [
             ["Work MacBook", "Chrome", "312", "2h"],
             ["Home Desktop", "Firefox", "148", "1d"],
             ["Work PC", "Edge", "96", "3d"],
+            ["Phone", "Safari", "41", "5d"],
+            ["Old laptop", "Brave", "88", "1w"],
+            ["Work MacBook", "Opera", "27", "2w"],
           ].map(([device, browser, count, ago]) => (
-            <div key={device} className="flex items-center gap-2 rounded-md border border-border px-1.5 py-1">
+            <div key={`${device}-${browser}`} className="fs-row flex items-center gap-2 rounded-md border border-border px-1.5 py-1">
               <span className="h-1 w-1 shrink-0 rounded-full bg-primary-ink/60" />
               <span className="min-w-0 flex-1 truncate text-[10px]">{device}</span>
               <span className="hidden shrink-0 text-[9px] text-muted-foreground sm:inline">{browser}</span>

@@ -21,6 +21,9 @@
 
 .fs-root {
   --p: 0;
+  /* Carousel geometry in px: --wh window height, --ch caption box height. Desktop only. */
+  --wh: 0px;
+  --ch: 0px;
   --b1: clamp(0, calc((var(--p) - 0.03) / 0.25), 1);
   --b2: clamp(0, calc((var(--p) - 0.28) / 0.25), 1);
   --b3: clamp(0, calc((var(--p) - 0.53) / 0.25), 1);
@@ -70,7 +73,6 @@
 .fs-captrack {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
 }
 .fs-cap {
   border-radius: 0.75rem;
@@ -105,12 +107,9 @@
 }
 /* The carousel: all four panes in one column, slid by --y screens. */
 .fs-track {
-  height: 400%;
-  transform: translateY(calc(var(--y, 0) * -25%));
   will-change: transform;
 }
 .fs-slide {
-  height: 25%;
   overflow: hidden;
 }
 /* --on: how far this slide has arrived. The effects inside a pane still key off it. */
@@ -177,9 +176,11 @@
   background: hsl(var(--card));
   box-shadow: 0 12px 30px -18px hsl(var(--shadow-color) / 0.4);
   padding: 0.375rem;
-  opacity: calc(var(--head) * (1 - var(--s1)));
-  /* Picks up the downward drop the previous scene ended on: in from above, settling onto the list. */
-  transform: translateY(calc((1 - var(--head)) * -96px));
+  opacity: calc(var(--head) * (1 - var(--s1)) * 1);
+  /* Scene 1 shrinks ⌘K and lifts it; this one starts small and low, then settles — same object,
+     same 0.7 scale at the seam, so the handover reads as a morph rather than a disappear. */
+  transform: translateY(calc((1 - var(--head)) * 84px)) scale(calc(0.7 + var(--head) * 0.3));
+  transform-origin: 50% 50%;
 }
 .fs-result {
   opacity: clamp(0, calc(var(--on) * 2.2 - var(--i)), 1);
@@ -210,6 +211,10 @@
 }
 
 @media (min-width: 1024px) {
+  .fs-root {
+    --wh: clamp(320px, 48vh, 520px);
+    --ch: clamp(8.5rem, 22vh, 16rem);
+  }
   .fs-pin {
     padding: clamp(1rem, 5vh, 4.5rem) 2rem clamp(1rem, 4vh, 2rem);
   }
@@ -220,15 +225,15 @@
   }
   .fs-caps {
     overflow: hidden;
-    /* A definite height, so the 400% track and its -25% steps resolve to one caption each. */
-    height: clamp(8.5rem, 24vh, 17rem);
+    height: var(--ch);
   }
   .fs-captrack {
-    height: 400%;
-    transform: translateY(calc(var(--y, 0) * -25%));
+    height: calc(var(--ch) * 4 + 0px);
+    transform: translateY(calc(var(--y, 0) * -1 * var(--ch)));
   }
   .fs-cap {
-    height: 25%;
+    height: var(--ch);
+    flex: none;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -241,8 +246,8 @@
   }
   .fs-window {
     grid-template-columns: 168px minmax(0, 1fr);
-    /* The window, not empty space, fills the pin — but never taller than the pin can hold. */
-    height: clamp(280px, 58vh, 680px);
+    /* Explicit, so every carousel step is exactly one window tall — no percentage guessing. */
+    height: var(--wh);
   }
   .fs-side {
     display: block;
@@ -250,28 +255,34 @@
     padding: 0.625rem 0.5rem;
   }
   .fs-pane-wrap {
+    height: var(--wh);
     min-height: 0;
+    overflow: hidden;
+  }
+  .fs-track {
+    height: calc(var(--wh) * 4);
+    transform: translateY(calc(var(--y, 0) * -1 * var(--wh)));
+  }
+  .fs-slide {
+    height: var(--wh);
   }
   .fs-pane {
     display: flex;
     flex-direction: column;
-    padding: 1rem 1.25rem;
+    padding: 0.875rem 1.125rem;
   }
-  /* Rows spread down the taller window instead of clumping at the top. */
-  .fs-pane > .space-y-1,
-  .fs-pane > .mt-2 {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-evenly;
-    gap: 0.375rem;
-  }
-  .fs-pane > .space-y-1 > *,
-  .fs-pane > .mt-2 > * {
+  .fs-row {
+    height: clamp(26px, 4vh, 44px);
     flex: none;
   }
+  /* Same compact stack as the small version — the window is bigger, the layout is not stretched. */
+  .fs-pane > .space-y-1,
+  .fs-pane > .mt-2 {
+    flex: none;
+  }
+  /* Flat, like the rest of the app: a large box under perspective reads as broken, not dimensional. */
   .fs-window {
-    transform: perspective(1400px) rotateX(4deg) rotateY(-6deg);
+    transform: none;
   }
 }
 

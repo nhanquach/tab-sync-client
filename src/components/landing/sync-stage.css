@@ -253,9 +253,13 @@
   /* --out: the palette sinks toward the account slab and dissolves as the scene hands over to
      FeatureStage, which catches it arriving from the top of its window. One downward gesture,
      two sections — but it never crosses the footer that owns the bottom of the pin. */
-  --out: clamp(0, calc((var(--p) - 0.9) / 0.1), 1);
-  opacity: calc(var(--e4) * (1 - var(--out) * 0.9999));
-  transform: translate3d(0, calc((1 - var(--e4)) * 24px + var(--out) * 110px), 60px);
+  --out: clamp(0, calc((var(--p) - 0.88) / 0.12), 1);
+  /* Shrinks and lifts toward where FeatureStage grows it back: same 0.7 scale at the seam. */
+  /* No fade: the palette leaves the scene as a solid object and the next scene grows it back. */
+  opacity: var(--e4);
+  transform: translate3d(0, calc((1 - var(--e4)) * 24px - var(--out) * 90px), 60px)
+    scale(calc(1 - var(--out) * 0.3));
+  transform-origin: 50% 50%;
   pointer-events: none;
 }
 
