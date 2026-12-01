@@ -23,6 +23,43 @@ import "./landing-features.css";
  * Both are decoration: the window is aria-hidden and the captions carry the meaning.
  */
 
+/**
+ * The install tile draws a QR-shaped mark. A real 21-module QR structure — three 7x7 finder
+ * eyes, their separators, the timing row and column — so it reads as a code at 46px instead of
+ * looking like dropped pixels. The payload squares are a fixed hash, not random: same mark on
+ * every render, and the whole thing is one <path> rather than 441 animated <i> nodes.
+ */
+const QR_PATH = (() => {
+  const N = 21;
+  const finders: [number, number][] = [
+    [0, 0],
+    [N - 7, 0],
+    [0, N - 7],
+  ];
+  const finderAt = (x: number, y: number) =>
+    finders.find(([fx, fy]) => x >= fx && x < fx + 7 && y >= fy && y < fy + 7);
+  const inSeparator = (x: number, y: number) =>
+    !finderAt(x, y) &&
+    finders.some(([fx, fy]) => x >= fx - 1 && x < fx + 8 && y >= fy - 1 && y < fy + 8);
+  const darkAt = (x: number, y: number) => {
+    const f = finderAt(x, y);
+    if (f) {
+      const lx = x - f[0];
+      const ly = y - f[1];
+      const ring = lx === 0 || ly === 0 || lx === 6 || ly === 6;
+      const core = lx >= 2 && lx <= 4 && ly >= 2 && ly <= 4;
+      return ring || core;
+    }
+    if (inSeparator(x, y)) return false;
+    if (x === 6 || y === 6) return (x + y) % 2 === 0;
+    return (x * 5 + y * 3 + x * y * 7) % 11 < 5;
+  };
+  let d = "";
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) if (darkAt(x, y)) d += `M${x} ${y}h1v1h-1z`;
+  return d;
+})();
+
 const BEATS = [
   {
     ca: 0.02,
@@ -385,13 +422,10 @@ export const FeatureBento: React.FC = () => {
           </p>
           <div className="mt-auto flex items-end gap-3">
             <span className="fb-qr">
-              {Array.from({ length: 49 }, (_, i) => (
-                <i
-                  key={i}
-                  className={[0, 1, 5, 6, 7, 12, 14, 16, 20, 22, 27, 31, 33, 35, 38, 40, 42, 44, 47].includes(i) ? "" : "off"}
-                  style={asVars({ "--i": i })}
-                />
-              ))}
+              <svg viewBox="-1 -1 23 23" width="46" height="46" aria-hidden shapeRendering="crispEdges">
+                <rect x="-1" y="-1" width="23" height="23" fill="#ffffff" />
+                <path d={QR_PATH} fill="#111318" />
+              </svg>
             </span>
             <span className="text-[10px] text-muted-foreground">iOS · Android</span>
           </div>

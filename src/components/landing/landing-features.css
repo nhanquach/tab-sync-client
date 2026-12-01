@@ -401,22 +401,32 @@
 
 /* QR block. */
 .fb-qr {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
+  display: block;
   width: 46px;
   height: 46px;
+  border-radius: 3px;
+  overflow: hidden;
+  /* A code is read on white, in both themes. */
+  background: #ffffff;
+  box-shadow: 0 0 0 1px hsl(var(--border));
 }
-.fb-qr > i {
-  background: hsl(var(--foreground) / 0.82);
-  border-radius: 1px;
+.fb-qr svg {
+  display: block;
 }
-.fb-qr > i.off {
-  background: transparent;
+/* One soft scan sweep instead of pulsing every module. */
+.fb-tile[data-in="true"] .fb-qr {
+  animation: lf-scan 3.2s ease-in-out infinite;
 }
-.fb-tile[data-in="true"] .fb-qr > i {
-  animation: lf-dot 3.6s ease-in-out infinite alternate;
-  animation-delay: calc(var(--i) * 40ms);
+@keyframes lf-scan {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px hsl(var(--border));
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px hsl(var(--border)),
+      0 0 0 3px hsl(var(--primary-ink) / 0.16);
+  }
 }
 
 /* Theme tile: half light, half dark. */
@@ -478,14 +488,6 @@
     color: transparent;
   }
 }
-@keyframes lf-dot {
-  from {
-    opacity: 0.35;
-  }
-  to {
-    opacity: 1;
-  }
-}
 @keyframes lf-slide {
   from {
     left: 0;
@@ -533,7 +535,7 @@
   .fb-tile[data-in="true"] .fb-anim,
   .fb-tile[data-in="true"] .fb-bar > span,
   .fb-tile[data-in="true"] .fb-box,
-  .fb-tile[data-in="true"] .fb-qr > i,
+  .fb-tile[data-in="true"] .fb-qr,
   .fb-tile[data-in="true"] .fb-hues,
   .fb-tile[data-in="true"] .fb-split::before {
     animation: none;
