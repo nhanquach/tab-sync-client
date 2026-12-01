@@ -318,28 +318,42 @@ const Landing: React.FC = () => {
         {/* Hero — the tab field */}
         <section className="relative isolate overflow-hidden">
           <div aria-hidden className="pointer-events-none absolute inset-0 select-none">
-            <div className="absolute -top-16 left-1/2 w-[140%] -translate-x-1/2 columns-2 gap-3 px-4 opacity-60 sm:w-[1100px] sm:columns-3 sm:opacity-70 sm:px-6 lg:w-[1500px] lg:columns-4">
-              {FIELD_TABS.map((tab, index) => (
+            <div className="absolute -top-16 left-1/2 w-[140%] -translate-x-1/2 columns-2 gap-3 px-4 opacity-70 sm:w-[1100px] sm:columns-3 sm:opacity-80 sm:px-6 lg:w-[1500px] lg:columns-4">
+              {[...FIELD_TABS, ...FIELD_TABS].map((tab, index) => (
                 <div
-                  key={`${tab.device}-${tab.title}`}
-                  className="glass mb-3 break-inside-avoid rounded-xl p-3"
-                  style={{
-                    transform: `rotate(${FIELD_ROTATIONS[index % FIELD_ROTATIONS.length]}deg)`,
-                  }}
+                  key={`${index}-${tab.device}-${tab.title}`}
+                  className="stream-in mb-3 break-inside-avoid"
+                  style={{ animationDelay: `${80 + index * 70}ms` }}
                 >
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary-ink/60" />
-                    <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground">
-                      {tab.domain}
-                    </span>
-                    <span className="shrink-0 text-[10px] text-muted-foreground">{tab.ago}</span>
-                  </div>
-                  <p className="mt-1.5 line-clamp-2 text-xs font-medium leading-snug text-foreground/80">
-                    {tab.title}
-                  </p>
-                  <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-muted-foreground/80">
-                    <span className="truncate">{tab.device}</span>
-                    <span className="shrink-0">{tab.browser}</span>
+                  <div
+                    style={{
+                      transform: `rotate(${FIELD_ROTATIONS[index % FIELD_ROTATIONS.length]}deg)`,
+                    }}
+                  >
+                    <div
+                      className="glass tab-drift rounded-xl p-3"
+                      style={{
+                        animationDuration: `${7 + (index % 4)}s`,
+                        animationDelay: `${(index % 5) * -1.4}s`,
+                      }}
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary-ink/60" />
+                        <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground">
+                          {tab.domain}
+                        </span>
+                        <span className="shrink-0 text-[10px] text-muted-foreground">
+                          {tab.ago}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 line-clamp-2 text-xs font-medium leading-snug text-foreground/80">
+                        {tab.title}
+                      </p>
+                      <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-muted-foreground/80">
+                        <span className="truncate">{tab.device}</span>
+                        <span className="shrink-0">{tab.browser}</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -348,32 +362,44 @@ const Landing: React.FC = () => {
               className="absolute inset-0"
               style={{
                 background:
-                  "radial-gradient(120% 90% at 20% 36%, hsl(var(--background)) 30%, transparent 78%)",
+                  "radial-gradient(120% 90% at 20% 36%, hsl(var(--background)) 24%, transparent 74%)",
               }}
             />
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(180deg, transparent 42%, hsl(var(--background)) 94%)",
+                  "linear-gradient(180deg, transparent 48%, hsl(var(--background)) 96%)",
               }}
             />
           </div>
 
           <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 md:pb-28 md:pt-24">
             <div className="max-w-3xl">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-primary-ink">
+              <p
+                className="rise-in text-[11px] font-semibold uppercase tracking-wide text-primary-ink"
+                style={{ animationDelay: "40ms" }}
+              >
                 Cross-browser tab sync
               </p>
-              <h1 className="mt-3 text-balance text-[clamp(2.3rem,5.4vw,4.2rem)] font-semibold leading-[0.98] tracking-[-0.04em]">
+              <h1
+                className="rise-in mt-3 text-balance text-[clamp(2.3rem,5.4vw,4.2rem)] font-semibold leading-[0.98] tracking-[-0.04em]"
+                style={{ animationDelay: "120ms" }}
+              >
                 Every tab you have open, on every browser, in one place.
               </h1>
-              <p className="mt-5 max-w-[46ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
+              <p
+                className="rise-in mt-5 max-w-[46ch] text-sm leading-relaxed text-muted-foreground sm:text-base"
+                style={{ animationDelay: "220ms" }}
+              >
                 Chrome, Firefox, Edge, Brave, Opera and your phone read the same list. One ⌘K
                 search over every open tab, archived tab and note.
               </p>
 
-              <div className="mt-7 flex flex-wrap gap-2">
+              <div
+                className="rise-in mt-7 flex flex-wrap gap-2"
+                style={{ animationDelay: "300ms" }}
+              >
                 <Button asChild className="h-10 gap-2 px-4">
                   <a href={primaryStore.href} target="_blank" rel="noopener noreferrer">
                     {primaryStore.label}
@@ -388,7 +414,10 @@ const Landing: React.FC = () => {
                 </Button>
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
+              <div
+                className="rise-in mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground"
+                style={{ animationDelay: "380ms" }}
+              >
                 <span className="inline-flex items-center gap-1.5">
                   {BROWSERS.map((browser) => (
                     <span
@@ -405,7 +434,7 @@ const Landing: React.FC = () => {
                 <span>Free, no 60-tab paywall</span>
               </div>
 
-              <p className="mt-3 text-xs text-muted-foreground">
+              <p className="rise-in mt-3 text-xs text-muted-foreground" style={{ animationDelay: "440ms" }}>
                 <a
                   href={primaryStore.otherHref}
                   target="_blank"
