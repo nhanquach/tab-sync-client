@@ -1,0 +1,284 @@
+/*
+ * Scroll-driven sync scene. The hook writes --p (0..1) on .ss-root; everything below is
+ * pure CSS maths on it. Four beats map to --t1..--t4 (each 0..1 inside its window):
+ *   t1 lift a tab off the source   t2 travel into the account
+ *   t3 fan out to other devices    t4 flatten, dim, show ⌘K
+ * Geometry is a fixed-size "world": vertical on phones, horizontal from 1024px.
+ * Motion is linear in scroll (ponytail: add easing per beat if it feels mechanical).
+ */
+.ss-root {
+  --p: 0;
+  --W: 320px;
+  --H: 460px;
+  --cw: 138px;
+  --rx: 10deg;
+  --ry: 0deg;
+  /* Flying card A: source -> account (a1), account -> Firefox (a2). Card B: account -> phone. */
+  --a1x: 83px;
+  --a1y: 156px;
+  --a2x: -83px;
+  --a2y: 196px;
+  --bx: 83px;
+  --by: 196px;
+  height: 420vh;
+}
+
+.ss-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 4rem 1rem 0;
+  overflow: hidden;
+}
+
+.ss-captions {
+  display: grid;
+  width: min(100%, 32rem);
+  min-height: 5rem;
+  text-align: center;
+}
+.ss-cap,
+.ss-dot {
+  --on: clamp(
+    0,
+    min(calc((var(--p) - var(--ca)) / 0.03), calc((var(--cb) - var(--p)) / 0.03)),
+    1
+  );
+}
+.ss-cap {
+  grid-area: 1 / 1;
+  opacity: var(--on);
+}
+.ss-dot {
+  height: 6px;
+  width: 6px;
+  border-radius: 9999px;
+  background: hsl(var(--primary-ink));
+  opacity: calc(0.25 + 0.75 * var(--on));
+}
+
+.ss-persp {
+  flex: none;
+  width: var(--W);
+  height: var(--H);
+  perspective: 1400px;
+}
+.ss-world {
+  --t1: clamp(0, calc((var(--p) - 0.04) / 0.18), 1);
+  --t2: clamp(0, calc((var(--p) - 0.25) / 0.23), 1);
+  --t3: clamp(0, calc((var(--p) - 0.52) / 0.24), 1);
+  --t4: clamp(0, calc((var(--p) - 0.8) / 0.15), 1);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--rx) * (1 - var(--t4)))) rotateY(calc(var(--ry) * (1 - var(--t4))));
+}
+
+/* Slabs: device windows and the account plane. --k lights the edge while a tab is "in" it. */
+.ss-slab {
+  --k: 0;
+  position: absolute;
+  border-radius: 1rem;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow:
+    0 1px 2px hsl(var(--shadow-color) / 0.06),
+    0 0 0 calc(var(--k) * 2px) hsl(var(--primary-ink) / calc(var(--k) * 0.5));
+  transform: translateZ(var(--z, 0px));
+  opacity: calc(1 - var(--t4) * 0.7);
+}
+.ss-source {
+  --k: calc(var(--t1) * (1 - var(--t2)));
+  left: 0;
+  top: 0;
+  width: 320px;
+  height: 96px;
+}
+.ss-acct {
+  --k: calc(var(--t2) * (1 - var(--t3)));
+  --z: -40px;
+  left: 0;
+  top: 160px;
+  width: 320px;
+  height: 120px;
+}
+.ss-ff,
+.ss-phone {
+  --k: calc(var(--t3) * (1 - var(--t4)));
+  top: 352px;
+  width: 154px;
+  height: 108px;
+}
+.ss-ff {
+  left: 0;
+}
+.ss-phone {
+  left: 166px;
+}
+
+.ss-chip {
+  opacity: clamp(0, calc(var(--t2) * 3 - var(--i)), 1);
+  transform: translateY(calc((1 - clamp(0, calc(var(--t2) * 3 - var(--i)), 1)) * 6px));
+}
+
+/* The tab that travels (A) and its copy (B). */
+.ss-card {
+  position: absolute;
+  width: var(--cw);
+  box-shadow: 0 calc(var(--t1) * 10px) calc(var(--t1) * 24px) hsl(var(--shadow-color) / 0.16);
+  border-color: hsl(var(--primary-ink) / 0.6) !important;
+  will-change: transform;
+}
+.ss-card-a {
+  left: 8px;
+  top: 40px;
+  opacity: calc(1 - var(--t4) * 0.7);
+  transform: translate3d(
+    calc(var(--t2) * var(--a1x) + var(--t3) * var(--a2x)),
+    calc(var(--t2) * var(--a1y) + var(--t3) * var(--a2y)),
+    calc(var(--t1) * (1 - var(--t3)) * 50px)
+  );
+}
+.ss-card-b {
+  left: 91px;
+  top: 196px;
+  opacity: min(clamp(0, calc(var(--t3) * 30), 1), calc(1 - var(--t4) * 0.7));
+  transform: translate3d(
+    calc(var(--t3) * var(--bx)),
+    calc(var(--t3) * var(--by)),
+    calc((1 - var(--t3)) * 50px)
+  );
+}
+
+.ss-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: calc(1 - var(--t4));
+}
+.ss-lines-d {
+  display: none;
+}
+.ss-line {
+  fill: none;
+  stroke: hsl(var(--primary-ink));
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+.ss-line-1 {
+  stroke-dashoffset: calc(1 - var(--t2));
+}
+.ss-line-2 {
+  stroke-dashoffset: calc(1 - var(--t3));
+}
+.ss-track {
+  fill: none;
+  stroke: hsl(var(--muted-foreground) / 0.35);
+  stroke-width: 1;
+  stroke-dasharray: 3 6;
+}
+
+.ss-palette {
+  position: absolute;
+  left: 10px;
+  top: 150px;
+  width: 300px;
+  opacity: var(--t4);
+  transform: translate3d(0, calc((1 - var(--t4)) * 24px), 60px);
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .ss-root {
+    --W: 960px;
+    --H: 440px;
+    --cw: 226px;
+    --rx: 12deg;
+    --ry: -18deg;
+    --a1x: 355px;
+    --a1y: 2px;
+    --a2x: 355px;
+    --a2y: -14px;
+    --bx: 355px;
+    --by: 166px;
+  }
+  .ss-source {
+    top: 110px;
+    width: 250px;
+    height: 220px;
+  }
+  .ss-acct {
+    left: 355px;
+    top: 125px;
+    width: 250px;
+    height: 170px;
+  }
+  .ss-ff {
+    left: 710px;
+    top: 0;
+    width: 250px;
+    height: 224px;
+  }
+  .ss-phone {
+    left: 710px;
+    top: 240px;
+    width: 250px;
+    height: 200px;
+  }
+  .ss-card-a {
+    left: 12px;
+    top: 162px;
+  }
+  .ss-card-b {
+    left: 367px;
+    top: 164px;
+  }
+  .ss-palette {
+    left: 300px;
+    top: 96px;
+    width: 360px;
+  }
+  .ss-lines-d {
+    display: block;
+  }
+  .ss-lines-m {
+    display: none;
+  }
+}
+
+/* No scrubbing: show the finished scene once, with the four steps listed under it. */
+@media (prefers-reduced-motion: reduce) {
+  .ss-root {
+    --p: 1 !important;
+    height: auto;
+  }
+  .ss-pin {
+    position: static;
+    height: auto;
+    padding: 2rem 1rem;
+  }
+  .ss-captions {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-height: 0;
+  }
+  .ss-cap {
+    grid-area: auto;
+    opacity: 1;
+  }
+  .ss-dots {
+    display: none;
+  }
+}

@@ -6,15 +6,12 @@ import {
   ArrowUpRight,
   Bookmark,
   ChevronDown,
-  Command,
   HardDriveDownload,
   KeyRound,
   Layers,
-  Laptop,
   Search,
   Settings,
   ShieldCheck,
-  Smartphone,
   StickyNote,
   Trash2,
   X,
@@ -23,6 +20,7 @@ import {
 import { ROUTES } from "../routes";
 import { Button } from "@/components/ui/button";
 import Backdrop from "../components/Backdrop";
+import SyncStage from "../components/landing/SyncStage";
 import LogoWithTabSync from "../components/LogoWithTabSync";
 import { BROWSERS, BrowserMark } from "../components/BrowserMark";
 import { DeviceChip, DevicePill } from "../components/DeviceIcon";
@@ -102,57 +100,6 @@ const PREVIEW_VIEWS = [
   { id: "notes", label: "Notes", icon: StickyNote },
   { id: "bookmarks", label: "Bookmarks", icon: Bookmark },
   { id: "settings", label: "Settings", icon: Settings },
-];
-
-const HOW_IT_WORKS = [
-  {
-    title: "Install the extension, sign in once",
-    icon: Laptop,
-    body: "Manifest V3 on Chrome, Edge, Brave and Opera, Firefox Add-ons on Firefox. It reads tab titles and URLs, nothing else, and writes them to your account.",
-  },
-  {
-    title: "Open the same account anywhere else",
-    icon: Smartphone,
-    body: "Another browser, or the web app installed as a PWA on iOS and Android. Every device's tabs land in one list, grouped by the device they came from.",
-  },
-  {
-    title: "Search all of it with ⌘K",
-    icon: Command,
-    body: "Open tabs on every device, archived tabs, bookmark backups, notes and app commands from one field — so you stop retracing your steps.",
-  },
-];
-
-const SYNC_ROWS = [
-  {
-    item: "Open tabs",
-    detail: "Title, URL, device, last active",
-    where: "live",
-    icon: Layers,
-  },
-  {
-    item: "Archived tabs",
-    detail: "Tabs closed somewhere you can't get back to",
-    where: "90 days",
-    icon: Archive,
-  },
-  {
-    item: "Bookmark backups",
-    detail: "Snapshots you trigger per browser",
-    where: "your account",
-    icon: Bookmark,
-  },
-  {
-    item: "Notes",
-    detail: "One per browser, plus app-wide notes",
-    where: "your account",
-    icon: StickyNote,
-  },
-  {
-    item: "Browser history",
-    detail: "Full export, run on your machine",
-    where: "local file",
-    icon: HardDriveDownload,
-  },
 ];
 
 const PRIVACY_ROWS = [
@@ -293,7 +240,6 @@ const Landing: React.FC = () => {
           >
             {[
               { href: "#how", label: "How it works" },
-              { href: "#syncs", label: "What syncs" },
               { href: "#privacy", label: "Privacy" },
               { href: "#faq", label: "FAQ" },
             ].map((item) => (
@@ -614,61 +560,7 @@ const Landing: React.FC = () => {
           </div>
         </section>
 
-        {/* How it works */}
-        <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12 sm:px-6 md:py-16">
-          <div className="grid gap-8 md:grid-cols-12 md:gap-10">
-            <div className="md:col-span-4">
-              <h2 className="text-balance text-2xl font-semibold leading-tight tracking-[-0.02em] sm:text-3xl">
-                How it works
-              </h2>
-              <p className="mt-3 max-w-[34ch] text-sm leading-relaxed text-muted-foreground">
-                Three steps, once per device. After that you stop thinking about tabs.
-              </p>
-            </div>
-
-            <div className="settings-group md:col-span-8">
-              {HOW_IT_WORKS.map((item) => (
-                <div key={item.title} className="settings-row items-start gap-3 py-3.5">
-                  <IconTile icon={item.icon} className="mt-0.5" />
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-medium">{item.title}</h3>
-                    <p className="mt-0.5 max-w-[58ch] text-xs leading-relaxed text-muted-foreground">
-                      {item.body}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* What syncs */}
-        <section id="syncs" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12 sm:px-6 md:py-16">
-          <div className="grid gap-8 md:grid-cols-12 md:gap-10">
-            <div className="md:col-span-4">
-              <h2 className="text-balance text-2xl font-semibold leading-tight tracking-[-0.02em] sm:text-3xl">
-                What syncs, and where it lives
-              </h2>
-              <p className="mt-3 max-w-[34ch] text-sm leading-relaxed text-muted-foreground">
-                Five things cross devices. Cookies, passwords and page contents never leave the
-                browser that owns them.
-              </p>
-            </div>
-
-            <div className="settings-group md:col-span-8">
-              {SYNC_ROWS.map((row) => (
-                <div key={row.item} className="settings-row gap-3">
-                  <IconTile icon={row.icon} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm">{row.item}</p>
-                    <p className="truncate text-xs text-muted-foreground">{row.detail}</p>
-                  </div>
-                  <span className="shrink-0 text-[11px] text-muted-foreground">{row.where}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        <SyncStage />
 
         {/* Privacy */}
         <section id="privacy" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12 sm:px-6 md:py-16">
@@ -816,9 +708,6 @@ const Landing: React.FC = () => {
                 <p className="font-semibold text-foreground">Product</p>
                 <a href="#how" className="text-muted-foreground transition-colors hover:text-primary-ink">
                   How it works
-                </a>
-                <a href="#syncs" className="text-muted-foreground transition-colors hover:text-primary-ink">
-                  What syncs
                 </a>
                 <a href="#privacy" className="text-muted-foreground transition-colors hover:text-primary-ink">
                   Privacy
