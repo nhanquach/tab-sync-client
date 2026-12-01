@@ -362,7 +362,7 @@ const CommandPalette: React.FC<ICommandPaletteProps> = ({
                 <CommandGroup heading={GROUP_LABEL.tabs}>
                   {results.tabs.map((t) => (
                     <CommandItem key={t.uid} value={`tab:${t.uid}`} onSelect={() => run(() => openInNewTab(t.url))}>
-                      <Favicon src={t.favIconUrl} />
+                      <Favicon src={t.favIconUrl} faviconHash={t.favicon_hash} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate">
                           <Highlight text={t.title || t.url} query={query} />
@@ -382,7 +382,7 @@ const CommandPalette: React.FC<ICommandPaletteProps> = ({
                 <CommandGroup heading={GROUP_LABEL.archived}>
                   {results.archived.map((t) => (
                     <CommandItem key={t.uid} value={`archived:${t.uid}`} onSelect={() => run(() => openInNewTab(t.url))}>
-                      <Favicon src={t.favIconUrl} />
+                      <Favicon src={t.favIconUrl} faviconHash={t.favicon_hash} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate">
                           <Highlight text={t.title || t.url} query={query} />

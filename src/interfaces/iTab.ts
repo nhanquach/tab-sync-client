@@ -8,6 +8,7 @@ export interface ITab {
   title: string;
   url: string;
   favIconUrl: string;
+  favicon_hash?: string | null;
   index: number;
   timeStamp: string;
   deviceName: string;

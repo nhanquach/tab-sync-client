@@ -1,5 +1,7 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
+import { ROUTES } from "../routes";
 import { getExtensionPage } from "../utils/extension";
 import ExtensionStoresDialog from "./ExtensionStoresDialog";
 import LogoWithTabSync from "./LogoWithTabSync";
@@ -21,7 +23,14 @@ const AuthLayout: React.FC<IAuthLayoutProps> = ({ isMobile, children }) => {
     <div className="relative isolate flex min-h-screen flex-col items-center justify-center px-4 py-10">
       <Backdrop />
       <div className="w-full max-w-sm">
-        <LogoWithTabSync className="mb-6 justify-center text-base" markClassName="h-9 w-9 rounded-[11px]" />
+        <div className="mb-6 flex justify-center">
+          <Link
+            to={ROUTES.LANDING}
+            className="inline-flex rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <LogoWithTabSync className="justify-center text-base" markClassName="h-9 w-9 rounded-[11px]" />
+          </Link>
+        </div>
         <div className="glass-strong rounded-2xl p-6">{children}</div>
         <p className="mt-3 text-center text-xs text-muted-foreground">Sync your open tabs across browsers and devices.</p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
@@ -50,6 +59,15 @@ const AuthLayout: React.FC<IAuthLayoutProps> = ({ isMobile, children }) => {
               </button>
             </QRCodeDialog>
           )}
+        </div>
+        <div className="mt-3 flex items-center justify-center gap-3 text-xs text-muted-foreground">
+          <Link to={ROUTES.PRIVACY} className={linkCls}>
+            Privacy Policy
+          </Link>
+          <span aria-hidden>·</span>
+          <Link to={ROUTES.TERMS} className={linkCls}>
+            Terms of Service
+          </Link>
         </div>
       </div>
     </div>

@@ -63,7 +63,7 @@ const UrlListItem: React.FC<IUrlListItem> = ({
         </span>
       )}
 
-      <Favicon src={tab.favIconUrl} />
+      <Favicon src={tab.favIconUrl} faviconHash={tab.favicon_hash} />
 
       <a
         href={tab.url}

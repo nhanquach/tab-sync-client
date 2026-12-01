@@ -51,6 +51,7 @@ const PREVIEW_DEVICES: PreviewDevice[] = [
       { title: "Supabase Row Level Security Guide", domain: "supabase.com", ago: "12m" },
       { title: "PR #142 — Cross-browser sync queue", domain: "github.com", ago: "1h" },
       { title: "Q4 Architecture RFC", domain: "notion.so", ago: "3h" },
+      { title: "Figma — Landing v3", domain: "figma.com", ago: "4h" },
     ],
   },
   {
@@ -60,9 +61,35 @@ const PREVIEW_DEVICES: PreviewDevice[] = [
     tabs: [
       { title: "MDN WebExtensions Permissions API", domain: "developer.mozilla.org", ago: "5h" },
       { title: "Tailwind CSS Glassmorphism Patterns", domain: "tailwindcss.com", ago: "1d" },
+      { title: "Firefox Add-ons review queue", domain: "addons.mozilla.org", ago: "1d" },
+    ],
+  },
+  {
+    id: "edge",
+    name: "Work PC",
+    browser: "Edge",
+    tabs: [
+      { title: "Vercel deployment logs", domain: "vercel.com", ago: "20m" },
+      { title: "Linear — Sync queue RFC", domain: "linear.app", ago: "2h" },
+      { title: "Edge extension policies", domain: "learn.microsoft.com", ago: "6h" },
+    ],
+  },
+  {
+    id: "phone",
+    name: "iPhone",
+    browser: "Web app",
+    tabs: [
+      { title: "Stripe pricing update", domain: "stripe.com", ago: "8m" },
+      { title: "Read later — CSS :has()", domain: "web.dev", ago: "9h" },
     ],
   },
 ];
+
+const FIELD_TABS = PREVIEW_DEVICES.flatMap((device) =>
+  device.tabs.map((tab) => ({ ...tab, device: device.name, browser: device.browser }))
+);
+
+const FIELD_ROTATIONS = [-1.2, 0.7, -0.4, 1.1, -0.8, 0.3, 1.2, -0.5, 0.9, -1, 0.4, -0.7];
 
 const PREVIEW_VIEWS = [
   { id: "open", label: "Open tabs", icon: Layers },
@@ -288,46 +315,65 @@ const Landing: React.FC = () => {
       </header>
 
       <main id="main">
-        {/* Hero */}
-        <section className="mx-auto max-w-6xl px-4 pb-10 pt-12 sm:px-6 md:pb-14 md:pt-20">
-          <div className="grid gap-9 md:grid-cols-12 md:items-end">
-            <div className="md:col-span-7">
+        {/* Hero — the tab field */}
+        <section className="relative isolate overflow-hidden">
+          <div aria-hidden className="pointer-events-none absolute inset-0 select-none">
+            <div className="absolute -top-16 left-1/2 w-[140%] -translate-x-1/2 columns-2 gap-3 px-4 opacity-60 sm:w-[1100px] sm:columns-3 sm:opacity-70 sm:px-6 lg:w-[1500px] lg:columns-4">
+              {FIELD_TABS.map((tab, index) => (
+                <div
+                  key={`${tab.device}-${tab.title}`}
+                  className="glass mb-3 break-inside-avoid rounded-xl p-3"
+                  style={{
+                    transform: `rotate(${FIELD_ROTATIONS[index % FIELD_ROTATIONS.length]}deg)`,
+                  }}
+                >
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary-ink/60" />
+                    <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground">
+                      {tab.domain}
+                    </span>
+                    <span className="shrink-0 text-[10px] text-muted-foreground">{tab.ago}</span>
+                  </div>
+                  <p className="mt-1.5 line-clamp-2 text-xs font-medium leading-snug text-foreground/80">
+                    {tab.title}
+                  </p>
+                  <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-muted-foreground/80">
+                    <span className="truncate">{tab.device}</span>
+                    <span className="shrink-0">{tab.browser}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(120% 90% at 20% 36%, hsl(var(--background)) 30%, transparent 78%)",
+              }}
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(180deg, transparent 42%, hsl(var(--background)) 94%)",
+              }}
+            />
+          </div>
+
+          <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 md:pb-28 md:pt-24">
+            <div className="max-w-3xl">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-primary-ink">
                 Cross-browser tab sync
               </p>
-              <h1 className="mt-3 text-balance text-[clamp(2.1rem,4.6vw,3.5rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
-                Open a tab in{" "}
-                <span
-                  className="inline-flex flex-wrap items-center gap-1.5 align-middle sm:gap-2"
-                  aria-hidden
-                >
-                  {BROWSERS.map((browser) => (
-                    <span
-                      key={browser.id}
-                      title={browser.label}
-                      className="glass inline-flex h-[0.95em] w-[0.95em] items-center justify-center rounded-[30%] sm:h-[1.05em] sm:w-[1.05em]"
-                    >
-                      <BrowserMark
-                        browser={browser}
-                        className="h-[62%] w-[62%]"
-                      />
-                    </span>
-                  ))}
-                </span>{" "}
-                <span className="sr-only">
-                  Chrome, Firefox, Microsoft Edge, Brave and Opera,{" "}
-                </span>
-                and find it on your phone.
+              <h1 className="mt-3 text-balance text-[clamp(2.3rem,5.4vw,4.2rem)] font-semibold leading-[0.98] tracking-[-0.04em]">
+                Every tab you have open, on every browser, in one place.
               </h1>
-            </div>
-
-            <div className="md:col-span-5">
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                TabSync moves open tabs, bookmark backups and notes between Chrome, Firefox,
-                Edge, Brave, Opera and your phone. One search over all of it.
+              <p className="mt-5 max-w-[46ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
+                Chrome, Firefox, Edge, Brave, Opera and your phone read the same list. One ⌘K
+                search over every open tab, archived tab and note.
               </p>
 
-              <div className="mt-5 flex flex-wrap gap-2">
+              <div className="mt-7 flex flex-wrap gap-2">
                 <Button asChild className="h-10 gap-2 px-4">
                   <a href={primaryStore.href} target="_blank" rel="noopener noreferrer">
                     {primaryStore.label}
@@ -342,8 +388,24 @@ const Landing: React.FC = () => {
                 </Button>
               </div>
 
+              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5">
+                  {BROWSERS.map((browser) => (
+                    <span
+                      key={browser.id}
+                      title={browser.label}
+                      className="glass inline-flex h-6 w-6 items-center justify-center rounded-[7px]"
+                    >
+                      <BrowserMark browser={browser} className="h-3.5 w-3.5" />
+                    </span>
+                  ))}
+                </span>
+                <span>plus iOS and Android</span>
+                <span aria-hidden>·</span>
+                <span>Free, no 60-tab paywall</span>
+              </div>
+
               <p className="mt-3 text-xs text-muted-foreground">
-                Free.{" "}
                 <a
                   href={primaryStore.otherHref}
                   target="_blank"
@@ -356,9 +418,24 @@ const Landing: React.FC = () => {
               </p>
             </div>
           </div>
+        </section>
 
-          {/* The app, at landing scale */}
-          <div className="glass-strong mt-9 overflow-hidden rounded-2xl md:mt-12">
+        {/* The app, at landing scale */}
+        <section className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6 md:pt-10">
+          <div className="grid gap-6 md:grid-cols-12 md:items-end">
+            <div className="md:col-span-7">
+              <p className="section-label">The app</p>
+              <h2 className="mt-2 text-balance text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-3xl">
+                One search field for every tab you own.
+              </h2>
+            </div>
+            <p className="max-w-[42ch] text-sm leading-relaxed text-muted-foreground md:col-span-5">
+              The web app reads what the extension writes. Type below to filter by tab, domain or
+              device.
+            </p>
+          </div>
+
+          <div className="glass-strong mt-6 overflow-hidden rounded-2xl">
             <div className="grid lg:grid-cols-[216px_minmax(0,1fr)]">
               {/* Sidebar, same language as Home */}
               <aside className="border-b border-border p-3 lg:border-b-0 lg:border-r">

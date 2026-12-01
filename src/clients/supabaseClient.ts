@@ -20,10 +20,11 @@ let client: SupabaseClient<any, "public", any> | null;
 
 export const getClient = async () => {
   try {
+    await checkTokenExpired();
     const tabSyncSettings = getLocalSettings();
 
-    if (!tabSyncSettings || !tabSyncSettings.token) {
-      return { client, deviceName: "", userId: "" };
+    if (!tabSyncSettings?.token?.access_token) {
+      return { client: null, deviceName: "", userId: "" };
     }
 
     const { deviceName, user } = tabSyncSettings;
@@ -39,8 +40,11 @@ export const getClient = async () => {
     const currentUser = await getUser();
 
     if (!currentUser) {
-      return { client, deviceName: "", userId: "" };
+      return { client: null, deviceName: "", userId: "" };
     }
+
+    const latestSettings = getLocalSettings();
+    const accessToken = latestSettings?.token?.access_token || tabSyncSettings.token.access_token;
 
     client = createClient(
       import.meta.env.VITE_SUPABASE_URL!,
@@ -48,7 +52,7 @@ export const getClient = async () => {
       {
         global: {
           headers: {
-            Authorization: `Bearer ${tabSyncSettings.token.access_token}`,
+            Authorization: `Bearer ${accessToken}`,
             // Marks this as a current client so the database trigger that emulates
             // old extension versions' upserts leaves our writes alone.
             "x-tabsync-client": "web",
@@ -70,7 +74,7 @@ export const getClient = async () => {
     console.error(e);
   }
 
-  return { client, deviceName: "", userId: "" };
+  return { client: null, deviceName: "", userId: "" };
 };
 
 export const signIn = async ({
@@ -85,17 +89,20 @@ export const signIn = async ({
     password,
   });
 
-  const tabSyncSettings = await getLocalSettings();
-  localStorage.setItem(
-    "tabSyncSettings",
-    JSON.stringify({
-      tabSyncSettings: {
-        ...tabSyncSettings,
-        user: user.data.user,
-        token: user?.data?.session || tabSyncSettings.token,
-      },
-    })
-  );
+  if (!user.error && user.data.user && user.data.session) {
+    const tabSyncSettings = getLocalSettings();
+    localStorage.setItem(
+      "tabSyncSettings",
+      JSON.stringify({
+        tabSyncSettings: {
+          ...tabSyncSettings,
+          user: user.data.user,
+          token: user.data.session,
+        },
+      })
+    );
+    client = null;
+  }
 
   return user;
 };
@@ -107,38 +114,72 @@ export const signUp = async ({
   email: string;
   password: string;
 }) => {
-  return await rootClient.auth.signUp({
+  const res = await rootClient.auth.signUp({
     email,
     password,
+  });
+
+  if (!res.error && res.data.session && res.data.user) {
+    const tabSyncSettings = getLocalSettings();
+    localStorage.setItem(
+      "tabSyncSettings",
+      JSON.stringify({
+        tabSyncSettings: {
+          ...tabSyncSettings,
+          user: res.data.user,
+          token: res.data.session,
+        },
+      })
+    );
+    client = null;
+  }
+
+  return res;
+};
+
+export const resendConfirmationEmail = async (email: string) => {
+  return rootClient.auth.resend({
+    type: "signup",
+    email,
   });
 };
 
 export const signOut = async () => {
   await rootClient.auth.signOut();
   localStorage.clear();
+  client = null;
+  devicesCache = null;
+  snapshotsCache = null;
 };
 
 export const getUser = async () => {
-  const tabSyncSettings = await getLocalSettings();
+  await checkTokenExpired();
+  const tabSyncSettings = getLocalSettings();
+
+  if (!tabSyncSettings?.token?.access_token) {
+    return null;
+  }
 
   const user = await rootClient.auth.getUser(
-    tabSyncSettings?.token?.access_token
+    tabSyncSettings.token.access_token
   );
 
   const session = await rootClient.auth.getSession();
 
-  localStorage.setItem(
-    "tabSyncSettings",
-    JSON.stringify({
-      tabSyncSettings: {
-        ...tabSyncSettings,
-        user: user.data.user,
-        token: session.data.session || tabSyncSettings.token,
-      },
-    })
-  );
+  if (user.data.user) {
+    localStorage.setItem(
+      "tabSyncSettings",
+      JSON.stringify({
+        tabSyncSettings: {
+          ...tabSyncSettings,
+          user: user.data.user,
+          token: session.data.session || tabSyncSettings.token,
+        },
+      })
+    );
+  }
 
-  return user?.data?.user;
+  return user?.data?.user ?? null;
 };
 
 export const changePassword = async ({
@@ -158,10 +199,15 @@ export const resetPassword = async ({ email }: { email: string }) => {
 };
 
 export const deleteAccount = async () => {
-  sendFeedback("delete_account", "");
+  const { client, userId } = await getClient();
+  if (!client || !userId) {
+    throw new Error("You must be signed in to delete your account.");
+  }
 
-  await archiveOpenTabs();
-  await removeArchivedTabs();
+  const { error } = await client.rpc("delete_user_account");
+  if (error) {
+    throw new Error(error.message || "Failed to delete account.");
+  }
 };
 
 export const getOpenTabs = async (
@@ -280,8 +326,6 @@ const newUid = () =>
 export const sendTab = async (
   tab: Omit<ITab, "uid"> & { uid?: string }
 ): Promise<{ data: ITab; error?: { message: string } }> => {
-  checkTokenExpired();
-
   const { id, url, favIconUrl = "", title, index, windowId } = tab;
   const uid = tab.uid ?? newUid();
   const { client, deviceName, userId } = await getClient();
@@ -313,8 +357,6 @@ export const sendTab = async (
 
 /** Delete rows by their stable uid. */
 export const removeTab = async (uids: string[], table = TABLES.OPEN_TABS) => {
-  checkTokenExpired();
-
   const { client } = await getClient();
 
   if (client && uids.length) {
@@ -334,17 +376,16 @@ export const removeTab = async (uids: string[], table = TABLES.OPEN_TABS) => {
  * so archiving twice (e.g. a retry) doesn't create duplicates.
  */
 export const archiveTab = async (tabs: ITab[]) => {
-  checkTokenExpired();
-
   const { client, userId } = await getClient();
 
   const tabsWillBeArchived = tabs.map(
-    ({ uid, id, url, favIconUrl, title, index, windowId, deviceName, device_id }) => {
+    ({ uid, id, url, favIconUrl, favicon_hash, title, index, windowId, deviceName, device_id }) => {
       return {
         uid,
         id,
         url,
         favIconUrl,
+        favicon_hash: favicon_hash ?? null,
         title,
         index,
         windowId,
@@ -367,13 +408,33 @@ export const archiveTab = async (tabs: ITab[]) => {
   }
 };
 
+export const getFavicons = async (
+  hashes: string[]
+): Promise<{ hash: string; data: string }[]> => {
+  if (!hashes.length) return [];
+  const { client } = await getClient();
+  if (!client) return [];
+
+  const { data, error } = await client
+    .from(TABLES.FAVICONS)
+    .select("hash,data")
+    .in("hash", hashes);
+
+  if (error) {
+    console.error(error);
+    return [];
+  }
+
+  return (data ?? []) as { hash: string; data: string }[];
+};
+
 export const onOpenTabChange = async (
   callback: (payload: IDatabaseUpdatePayload) => void
-) => {
+): Promise<() => void> => {
   const { client, userId } = await getClient();
   if (client) {
-    client
-      .channel("custom-all-channel")
+    const channel = client
+      .channel("open-tabs-channel")
       .on(
         "postgres_changes",
         {
@@ -387,16 +448,22 @@ export const onOpenTabChange = async (
         }
       )
       .subscribe();
+
+    return () => {
+      client.removeChannel(channel);
+    };
   }
+
+  return () => {};
 };
 
 export const onArchivedTabChange = async (
-  callback: (paylod: IDatabaseUpdatePayload) => void
-) => {
+  callback: (payload: IDatabaseUpdatePayload) => void
+): Promise<() => void> => {
   const { client, userId } = await getClient();
   if (client) {
-    client
-      .channel("custom-all-channel")
+    const channel = client
+      .channel("archived-tabs-channel")
       .on(
         "postgres_changes",
         {
@@ -410,7 +477,13 @@ export const onArchivedTabChange = async (
         }
       )
       .subscribe();
+
+    return () => {
+      client.removeChannel(channel);
+    };
   }
+
+  return () => {};
 };
 
 export const archiveOpenTabs = async (deviceName?: string) => {
@@ -447,36 +520,44 @@ export const sendFeedback = async (type: string, description: string) => {
     .insert([{ type, description, user_id: currentUser?.id }]);
 };
 
-const checkTokenExpired = async () => {
-  const tabSyncSettings = await getLocalSettings();
+let refreshPromise: Promise<void> | null = null;
 
-  if (
-    tabSyncSettings?.token?.expires_in &&
-    tabSyncSettings.token.expires_in <= 100
-  ) {
-    getNewToken();
+const checkTokenExpired = async () => {
+  const tabSyncSettings = getLocalSettings();
+  const expiresAt = tabSyncSettings?.token?.expires_at;
+
+  if (expiresAt && expiresAt <= Math.floor(Date.now() / 1000) + 60) {
+    if (!refreshPromise) {
+      refreshPromise = getNewToken().finally(() => {
+        refreshPromise = null;
+      });
+    }
+    await refreshPromise;
   }
 };
 
 const getNewToken = async () => {
-  const tabSyncSettings = await getLocalSettings();
+  const tabSyncSettings = getLocalSettings();
 
   if (tabSyncSettings?.token?.refresh_token) {
     const newToken = await rootClient.auth.refreshSession({
       refresh_token: tabSyncSettings.token.refresh_token,
     });
 
-    localStorage.setItem(
-      "tabSyncSettings",
-      JSON.stringify({
-        tabSyncSettings: {
-          ...tabSyncSettings,
-          token: newToken.data.session || tabSyncSettings.token,
-        },
-      })
-    );
+    if (!newToken.error && newToken.data.session) {
+      localStorage.setItem(
+        "tabSyncSettings",
+        JSON.stringify({
+          tabSyncSettings: {
+            ...tabSyncSettings,
+            user: newToken.data.user ?? newToken.data.session.user ?? tabSyncSettings.user,
+            token: newToken.data.session,
+          },
+        })
+      );
 
-    client = null;
+      client = null;
+    }
   }
 };
 
@@ -708,7 +789,7 @@ const paletteSnapshots = () => cached(snapshotsCache, getBookmarkSnapshots, (e) 
 /** Device names for palette commands (cached for a few minutes). */
 export const getPaletteDevices = async (): Promise<IDevice[]> => paletteDevices();
 
-const TAB_COLUMNS = "uid,device_id,title,url,favIconUrl,deviceName,timeStamp";
+const TAB_COLUMNS = "uid,device_id,title,url,favIconUrl,favicon_hash,deviceName,timeStamp";
 
 const searchTabsIn = async (table: string, filter: string, signal?: AbortSignal): Promise<ITab[]> => {
   const { client, userId } = await getClient();

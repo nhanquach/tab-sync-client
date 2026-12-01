@@ -5,4 +5,5 @@ export const TABLES = {
     BOOKMARK_SNAPSHOTS: 'bookmark_snapshots',
     DEVICES: 'devices',
     NOTES: 'notes',
+    FAVICONS: 'favicons',
 };
