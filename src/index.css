@@ -431,6 +431,24 @@
       transform: translate3d(0, -22px, 0) scale(0.97);
     }
   }
+  /* Same cycle and delay as .stream-loop: a teal outline flashes as the card arrives. Opacity only. */
+  .stream-ping {
+    opacity: 0;
+    animation: stream-ping var(--stream-duration, 18s) linear infinite;
+  }
+  @keyframes stream-ping {
+    0%,
+    3% {
+      opacity: 0;
+    }
+    7% {
+      opacity: 0.9;
+    }
+    18%,
+    100% {
+      opacity: 0;
+    }
+  }
   .tab-drift {
     animation: tab-drift 8s ease-in-out infinite alternate;
   }
@@ -481,6 +499,88 @@
   }
   .glass-danger {
     background-color: hsl(var(--glass-danger) / 0.95);
+  }
+}
+
+/* On phones, ease the hero's tinted field into the page background instead of ending it at a hard edge. */
+@media (max-width: 767px) {
+  .hero-scene::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 5rem;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, hsl(var(--background)) 85%);
+  }
+}
+
+/* Landing hero exit, scrubbed by scroll on the compositor: the copy lags and fades, handing off to the sync scene below. Uses the
+   individual translate/scale properties so Tailwind's centering transform is untouched.
+   ponytail: no JS fallback; browsers without scroll timelines get the static hero. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-scene {
+      view-timeline: --hero block;
+    }
+    .hero-copy {
+      animation: hero-copy-exit linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+/* CTA border light: two short comets circle the box edge. The gradient is painted once on an
+   oversized square and only rotated (transform), so it runs on the compositor. Animating a
+   gradient angle instead repaints the gradient and mask on the main thread every frame, which
+   is what made the first version lag. The static mask cuts the square down to a 1px ring.
+   ponytail: constant angular speed, so comets look shorter mid long-edge; use offset-path for
+   constant linear speed. */
+.cta-ring {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cta-ring {
+    display: block;
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  .cta-ring-spin {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(150%, 700px);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: conic-gradient(
+      transparent 0deg 120deg,
+      hsl(var(--primary-ink) / 0.9) 172deg,
+      transparent 176deg 300deg,
+      hsl(var(--primary-ink) / 0.9) 352deg,
+      transparent 356deg
+    );
+    will-change: transform;
+    animation: cta-run 7s linear infinite;
+  }
+}
+@keyframes cta-run {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes hero-copy-exit {
+  60%,
+  to {
+    opacity: 0;
+  }
+  to {
+    translate: 0 30%;
   }
 }
 

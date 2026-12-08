@@ -300,6 +300,17 @@
   }
 }
 
+/* Keep the first caption close to the hero on phones. The desktop scene needs its larger breathing room. */
+@media (max-width: 1023px) {
+  .ss-pin {
+    gap: 0.5rem;
+    padding: 1.5rem 1rem 0.75rem;
+  }
+  .ss-captions {
+    min-height: 3.5rem;
+  }
+}
+
 /* Ghost tabs behind the scene: the hero's tab field, kept faint, so the stage sits inside the
    same world instead of floating on empty page. Depth only, never read. */
 .ss-ghost {

@@ -16,7 +16,7 @@ const [chrome, firefox, edge, brave, opera] = BROWSERS;
 
 const CAPTIONS = [
   {
-    ca: 0.02,
+    ca: 0,
     cb: 0.26,
     title: "Open a tab anywhere.",
     body: "Chrome at work, Firefox at home, the phone in your pocket. The extension reads the tab list and nothing else.",
@@ -94,7 +94,7 @@ const SyncStage: React.FC = () => {
   const ref = useScrollProgress<HTMLDivElement>();
 
   return (
-    <section id="how" className="scroll-mt-16 py-10 md:py-14">
+    <section id="how" className="scroll-mt-16 py-4 md:py-14">
       <h2 className="sr-only">How TabSync works</h2>
 
       <div ref={ref} className="ss-root">

@@ -7,6 +7,7 @@ import {
   HardDriveDownload,
   KeyRound,
   ShieldCheck,
+  Smartphone,
   Trash2,
 } from "lucide-react";
 
@@ -17,6 +18,7 @@ import SyncStage from "../components/landing/SyncStage";
 import { FeatureBento, FeatureStage } from "../components/landing/FeatureBento";
 import LogoWithTabSync from "../components/LogoWithTabSync";
 import { BROWSERS, BrowserMark } from "../components/BrowserMark";
+import { deviceHue, hueStyle } from "../utils/deviceColor";
 import { cn } from "@/lib/utils";
 
 const CHROME_STORE_URL =
@@ -39,8 +41,8 @@ const PREVIEW_DEVICES: PreviewDevice[] = [
     name: "Work MacBook",
     browser: "Chrome",
     tabs: [
-      { title: "Thai green curry, weeknight version", domain: "seriouseats.com", ago: "12m" },
-      { title: "Flights to Lisbon — March", domain: "kayak.com", ago: "1h" },
+      { title: "Thai green curry, weeknight version", domain: "seriouseats.com", ago: "1h" },
+      { title: "Flights to Lisbon — March", domain: "kayak.com", ago: "12m" },
       { title: "Q3 budget spreadsheet", domain: "docs.google.com", ago: "3h" },
       { title: "Standing desk, 140cm", domain: "ikea.com", ago: "4h" },
     ],
@@ -79,6 +81,16 @@ const PREVIEW_DEVICES: PreviewDevice[] = [
 const FIELD_TABS = PREVIEW_DEVICES.flatMap((device) =>
   device.tabs.map((tab) => ({ ...tab, device: device.name, browser: device.browser }))
 );
+
+/** The wall's browser glyph: brand mark for the extensions, a phone for the web app. */
+const WallBrowser: React.FC<{ name: string }> = ({ name }) => {
+  const browser = BROWSERS.find((b) => name.startsWith(b.label.split(" ").pop() as string));
+  return browser ? (
+    <BrowserMark browser={browser} className="h-3 w-3" />
+  ) : (
+    <Smartphone className="h-3 w-3" aria-hidden />
+  );
+};
 
 const FIELD_ROTATIONS = [-1.2, 0.7, -0.4, 1.1, -0.8, 0.3, 1.2, -0.5, 0.9, -1, 0.4, -0.7];
 
@@ -218,51 +230,66 @@ const Landing: React.FC = () => {
 
       <main id="main">
         {/* Hero — the tab field */}
-        <section className="relative isolate overflow-hidden">
+        <section className="hero-scene relative isolate overflow-hidden">
           <div aria-hidden className="pointer-events-none absolute inset-0 select-none">
-            <div className="absolute -top-16 left-1/2 w-[140%] -translate-x-1/2 columns-2 gap-3 px-4 opacity-70 sm:w-[1100px] sm:columns-3 sm:opacity-80 sm:px-6 lg:w-[1500px] lg:columns-4">
-              {FIELD_STREAM.map((tab, index) => (
-                <div
-                  key={`${index}-${tab.device}-${tab.title}`}
-                  className="stream-loop mb-3 break-inside-avoid"
-                  style={{
-                    animationDelay: `-${
-                      index * (STREAM_PERIOD / FIELD_STREAM.length) + (index % 3) * 0.4
-                    }s`,
-                  }}
-                >
+            <div className="hero-field absolute -top-16 left-1/2 w-[140%] -translate-x-1/2 columns-2 gap-3 px-4 opacity-70 sm:w-[1100px] sm:columns-3 sm:opacity-80 sm:px-6 lg:w-[1500px] lg:columns-4">
+              {FIELD_STREAM.map((tab, index) => {
+                const delay = `-${
+                  index * (STREAM_PERIOD / FIELD_STREAM.length) + (index % 3) * 0.4
+                }s`;
+                return (
                   <div
-                    style={{
-                      transform: `rotate(${FIELD_ROTATIONS[index % FIELD_ROTATIONS.length]}deg)`,
-                    }}
+                    key={`${index}-${tab.device}-${tab.title}`}
+                    className="stream-loop mb-3 break-inside-avoid"
+                    style={{ animationDelay: delay }}
                   >
                     <div
-                      className="tab-drift rounded-xl border border-border bg-card p-3 shadow-[0_1px_2px_hsl(var(--shadow-color)/0.06)]"
                       style={{
-                        animationDuration: `${7 + (index % 4)}s`,
-                        animationDelay: `${(index % 5) * -1.4}s`,
+                        transform: `rotate(${FIELD_ROTATIONS[index % FIELD_ROTATIONS.length]}deg)`,
                       }}
                     >
-                      <div className="flex min-w-0 items-center gap-2">
-                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary-ink/60" />
-                        <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground">
-                          {tab.domain}
-                        </span>
-                        <span className="shrink-0 text-[10px] text-muted-foreground">
-                          {tab.ago}
-                        </span>
-                      </div>
-                      <p className="mt-1.5 line-clamp-2 text-xs font-medium leading-snug text-foreground/80">
-                        {tab.title}
-                      </p>
-                      <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-muted-foreground/80">
-                        <span className="truncate">{tab.device}</span>
-                        <span className="shrink-0">{tab.browser}</span>
+                      <div
+                        className="tab-drift relative rounded-xl border border-border bg-card p-3 shadow-[0_1px_2px_hsl(var(--shadow-color)/0.06)]"
+                        style={{
+                          animationDuration: `${7 + (index % 4)}s`,
+                          animationDelay: `${(index % 5) * -1.4}s`,
+                        }}
+                      >
+                        {/* Lights up once as the tab "arrives", then settles. */}
+                        <span
+                          className="stream-ping pointer-events-none absolute -inset-px rounded-xl border border-primary-ink"
+                          style={{ animationDelay: delay }}
+                        />
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span
+                            className="device-chip h-5 w-5 rounded-md text-[10px] font-semibold uppercase"
+                            style={hueStyle(deviceHue(tab.device))}
+                          >
+                            {tab.domain[0]}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground">
+                            {tab.domain}
+                          </span>
+                          <span className="shrink-0 text-[10px] text-muted-foreground">
+                            {tab.ago}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 line-clamp-2 text-xs font-medium leading-snug text-foreground/80">
+                          {tab.title}
+                        </p>
+                        <div className="mt-2 flex items-center gap-1.5 text-[10px] text-muted-foreground/80">
+                          <WallBrowser name={tab.browser} />
+                          <span className="min-w-0 flex-1 truncate">{tab.device}</span>
+                          <span
+                            className="h-1.5 w-1.5 shrink-0 rounded-full"
+                            style={{ background: `hsl(${deviceHue(tab.device)} 55% 55%)` }}
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
             <div
               className="absolute inset-0"
@@ -280,7 +307,7 @@ const Landing: React.FC = () => {
             />
           </div>
 
-          <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 md:pb-28 md:pt-24">
+          <div className="hero-copy relative mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 md:pb-28 md:pt-24">
             <div className="max-w-3xl">
               <p
                 className="rise-in text-[11px] font-semibold uppercase tracking-wide text-primary-ink"
@@ -461,7 +488,10 @@ const Landing: React.FC = () => {
 
         {/* CTA */}
         <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 md:pb-20">
-          <div className="glass-strong rounded-2xl p-6 sm:p-9">
+          <div className="cta-slab glass-strong relative rounded-2xl p-6 sm:p-9">
+            <span className="cta-ring" aria-hidden>
+              <span className="cta-ring-spin" />
+            </span>
             <div className="grid items-end gap-7 md:grid-cols-12">
               <div className="md:col-span-7">
                 <h2 className="text-balance text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-[2rem]">
