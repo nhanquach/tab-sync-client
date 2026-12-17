@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { Snackbar } from "@mui/material";
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowDownAZ, Clock, LayoutGrid, List, ListChecks, RefreshCw } from "lucide-react";
 
 import {
@@ -22,7 +22,6 @@ import AppShell from "../components/AppShell";
 import Toolbar from "../components/Toolbar";
 import NoData from "../components/NoData";
 import TipsFooter from "../components/TipsFooter";
-import { isHistoryApiSupported } from "../utils/isHistoryAPISupported";
 import { getItem, saveItem } from "../utils/LocalStorageHelper";
 import {
   LAST_SAVED_ORDER_BY_KEY,
@@ -48,21 +47,59 @@ interface IHomeProps {
   user?: any;
 }
 
+const extractSharedUrl = (
+  urlParam: string | null,
+  textParam: string | null
+): string | null => {
+  const tryParse = (candidate: string | null): string | null => {
+    if (!candidate) return null;
+    try {
+      const parsed = new URL(candidate.trim());
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        return parsed.href;
+      }
+    } catch {
+      // Not a standalone URL.
+    }
+    return null;
+  };
+
+  const fromUrl = tryParse(urlParam);
+  if (fromUrl) return fromUrl;
+
+  const fromText = tryParse(textParam);
+  if (fromText) return fromText;
+
+  if (textParam) {
+    const match = textParam.match(/https?:\/\/\S+/i);
+    if (match) {
+      return tryParse(match[0]);
+    }
+  }
+
+  return null;
+};
+
 const Home: React.FC<IHomeProps> = ({ user }) => {
   const { view, tabId } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
   const currentView = (view as TABS_VIEWS);
 
   const [toast, setToast] = useState({ show: false, message: "" });
   const [isLoading, setIsLoading] = useState(true);
+  const shareHandledRef = useRef(false);
   // Notes of each browser (written in the extension or on /notes), shown under device groups.
   const notes = useNotes();
 
   useEffect(() => {
-    if (!currentView || !Object.values(TABS_VIEWS).includes(currentView)) {
-        navigate(`${ROUTES.HOME}/${TABS_VIEWS.OPEN_TABS}`, { replace: true });
+    if (
+      location.pathname !== "/share" &&
+      (!currentView || !Object.values(TABS_VIEWS).includes(currentView))
+    ) {
+      navigate(`${ROUTES.HOME}/${TABS_VIEWS.OPEN_TABS}`, { replace: true });
     }
-  }, [currentView, navigate]);
+  }, [currentView, location.pathname, navigate]);
 
   const [tabs, setTabs] = useState<ITab[]>([]);
   const [archivedTabs, setArchivedTabs] = useState<ITab[]>([]);
@@ -297,55 +334,87 @@ const Home: React.FC<IHomeProps> = ({ user }) => {
   }, [currentView, handleGetTabs]);
 
   useEffect(() => {
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+
     onOpenTabChange(() => {
       // Simplest way to handle real-time updates with pagination is to just refresh the current page
       handleGetTabs();
+    }).then((unsub) => {
+      if (!active) {
+        unsub?.();
+      } else {
+        unsubscribe = unsub;
+      }
     });
+
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
   }, [handleGetTabs]);
 
   useEffect(() => {
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+
     onArchivedTabChange(() => {
       // Simplest way to handle real-time updates with pagination is to just refresh the current page
       handleGetTabs();
+    }).then((unsub) => {
+      if (!active) {
+        unsub?.();
+      } else {
+        unsubscribe = unsub;
+      }
     });
+
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
   }, [handleGetTabs]);
 
   useEffect(() => {
-    if (window.location.pathname === "/share") {
-      try {
-        const url = new URL(window.location.href);
-        const title = url.searchParams.get("title");
-        const text = url.searchParams.get("text");
+    if (location.pathname !== "/share" || shareHandledRef.current) return;
+    shareHandledRef.current = true;
 
-        const randomId = parseInt((Math.random() * 1000000).toString());
+    const urlParam = searchParams.get("url");
+    const textParam = searchParams.get("text");
+    const titleParam = searchParams.get("title");
+    const sharedUrl = extractSharedUrl(urlParam, textParam);
 
-        if (title && text) {
-          new URL(text);
-
-          sendTab({
-            id: randomId,
-            url: text,
-            favIconUrl: "",
-            title: title,
-            index: 0,
-            timeStamp: new Date().toLocaleDateString(),
-            deviceName: "TabSync Web Client",
-            windowId: "TabSync Web Client",
-          }).then(() => {
-            if (isHistoryApiSupported()) {
-              window.history.pushState({}, "", "/");
-            } else {
-              window.location.replace("/");
-            }
-            showToast("Tab is synced successfully!");
-          });
-        }
-      } catch {
-        console.error("Is not valid url! Skipping...");
-        showToast("Is not valid url! Skipping...");
-      }
+    if (!sharedUrl) {
+      console.error("Is not valid url! Skipping...");
+      showToast("Is not valid url! Skipping...");
+      navigate(`${ROUTES.HOME}/${TABS_VIEWS.OPEN_TABS}`, { replace: true });
+      return;
     }
-  }, []);
+
+    const randomId = Math.floor(Math.random() * 1000000);
+    const title = titleParam?.trim() || sharedUrl;
+
+    sendTab({
+      id: randomId,
+      url: sharedUrl,
+      favIconUrl: "",
+      title,
+      index: 0,
+      timeStamp: new Date().toISOString(),
+      deviceName: "TabSync Web Client",
+      windowId: "TabSync Web Client",
+    })
+      .then(() => {
+        showToast("Tab is synced successfully!");
+      })
+      .catch((error) => {
+        console.error(error);
+        showToast("Failed to sync shared tab.");
+      })
+      .finally(() => {
+        navigate(`${ROUTES.HOME}/${TABS_VIEWS.OPEN_TABS}`, { replace: true });
+      });
+  }, [location.pathname, navigate, searchParams]);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleSearch = (e: any) => {

@@ -19,7 +19,7 @@ export default defineConfig({
     react(),
     VitePWA({
       manifest: {
-        name: "TabSync - Your Tabs Accross Devices",
+        name: "TabSync - Your Tabs Across Devices",
         short_name: "TabSync",
         icons: [
           {

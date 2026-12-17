@@ -3,6 +3,17 @@
 @tailwind utilities;
 
 /*
+ * The scroll hook writes --p on a scene root and dozens of descendants read it. Registering
+ * it as a number lets the engine keep it as a parsed value instead of re-parsing a string in
+ * every rule, every frame. Initial value matters: unregistered it serialised as "" at load.
+ */
+@property --p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/*
  * Quiet glass palette, shared with the browser extension (src/ui/styles/tailwind.css there):
  * near-neutral grey with a barely-there static tint (see Backdrop.tsx) under mostly opaque
  * frosted surfaces, one pastel teal signature (#A3E0D2 light) with deep-teal ink text on it,
@@ -327,13 +338,20 @@
     -webkit-backdrop-filter: blur(20px) saturate(115%);
     backdrop-filter: blur(20px) saturate(115%);
   }
-  /* Sticky bars and the sidebar: full-bleed frosted, content blurs underneath. */
+  /* Sticky bars and the sidebar: full-bleed frosted, content blurs underneath.
+     Landing note: a full-width backdrop-filter bar above a pinned 3D scene re-blurs the
+     whole strip every scroll frame — the main cost when scrolling with a mouse. Only blur
+     it while it actually overlaps scrolling content with translucency underneath. */
   .glass-bar {
     background-color: hsl(var(--glass-tint) / var(--glass-bar-a));
     border-width: 0;
     box-shadow: none;
     -webkit-backdrop-filter: blur(20px) saturate(115%);
     backdrop-filter: blur(20px) saturate(115%);
+  }
+  body:has(.ss-root) .glass-bar {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   /* Sticky page toolbar inside the content column: the page colour, frosted, so it blends
      with the backdrop instead of reading as a white block. */
@@ -375,6 +393,9 @@
     filter: blur(96px);
     opacity: var(--blob-a);
     pointer-events: none;
+    /* Raster once, then reuse: the blur is huge and the blobs never change. */
+    will-change: filter;
+    transform: translateZ(0);
   }
 
   .kbd {
@@ -386,6 +407,77 @@
   .shimmer {
     @apply bg-foreground/[0.07];
     animation: skeleton-pulse 1.4s ease-in-out infinite;
+  }
+  /* Landing hero: tabs keep arriving forever — enter from below, hold, leave upward.
+     Per-card negative delays spread arrivals evenly across the cycle. Decoration only. */
+  .stream-loop {
+    animation: stream-loop var(--stream-duration, 18s) linear infinite;
+  }
+  @keyframes stream-loop {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 26px, 0) scale(0.95);
+    }
+    5% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    86% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(0, -22px, 0) scale(0.97);
+    }
+  }
+  /* Same cycle and delay as .stream-loop: a teal outline flashes as the card arrives. Opacity only. */
+  .stream-ping {
+    opacity: 0;
+    animation: stream-ping var(--stream-duration, 18s) linear infinite;
+  }
+  @keyframes stream-ping {
+    0%,
+    3% {
+      opacity: 0;
+    }
+    7% {
+      opacity: 0.9;
+    }
+    18%,
+    100% {
+      opacity: 0;
+    }
+  }
+  .tab-drift {
+    animation: tab-drift 8s ease-in-out infinite alternate;
+  }
+  /* Phones: the stream alone is enough motion, and 24 floating blur layers are not cheap. */
+  @media (max-width: 640px) {
+    .tab-drift {
+      animation: none;
+    }
+  }
+  @keyframes tab-drift {
+    from {
+      transform: translate3d(0, -3px, 0);
+    }
+    to {
+      transform: translate3d(0, 3px, 0);
+    }
+  }
+  .rise-in {
+    animation: rise-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
   }
 }
 
@@ -407,6 +499,88 @@
   }
   .glass-danger {
     background-color: hsl(var(--glass-danger) / 0.95);
+  }
+}
+
+/* On phones, ease the hero's tinted field into the page background instead of ending it at a hard edge. */
+@media (max-width: 767px) {
+  .hero-scene::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 5rem;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, hsl(var(--background)) 85%);
+  }
+}
+
+/* Landing hero exit, scrubbed by scroll on the compositor: the copy lags and fades, handing off to the sync scene below. Uses the
+   individual translate/scale properties so Tailwind's centering transform is untouched.
+   ponytail: no JS fallback; browsers without scroll timelines get the static hero. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-scene {
+      view-timeline: --hero block;
+    }
+    .hero-copy {
+      animation: hero-copy-exit linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+/* CTA border light: two short comets circle the box edge. The gradient is painted once on an
+   oversized square and only rotated (transform), so it runs on the compositor. Animating a
+   gradient angle instead repaints the gradient and mask on the main thread every frame, which
+   is what made the first version lag. The static mask cuts the square down to a 1px ring.
+   ponytail: constant angular speed, so comets look shorter mid long-edge; use offset-path for
+   constant linear speed. */
+.cta-ring {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cta-ring {
+    display: block;
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  .cta-ring-spin {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(150%, 700px);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: conic-gradient(
+      transparent 0deg 120deg,
+      hsl(var(--primary-ink) / 0.9) 172deg,
+      transparent 176deg 300deg,
+      hsl(var(--primary-ink) / 0.9) 352deg,
+      transparent 356deg
+    );
+    will-change: transform;
+    animation: cta-run 7s linear infinite;
+  }
+}
+@keyframes cta-run {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes hero-copy-exit {
+  60%,
+  to {
+    opacity: 0;
+  }
+  to {
+    translate: 0 30%;
   }
 }
 

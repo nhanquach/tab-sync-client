@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#F6F7FA"/>
+  <circle cx="160" cy="110" r="280" fill="#A3E0D2" fill-opacity="0.28"/>
+  <circle cx="1060" cy="540" r="280" fill="#8FB8E3" fill-opacity="0.24"/>
+
+  <!-- Main frosted card -->
+  <rect x="64" y="64" width="1072" height="502" rx="28" fill="#FFFFFF" fill-opacity="0.88" stroke="#181C28" stroke-opacity="0.08" stroke-width="2"/>
+
+  <!-- Brand mark + wordmark -->
+  <rect x="116" y="116" width="56" height="56" rx="16" fill="#A3E0D2"/>
+  <g transform="translate(122, 122) scale(1.85)" stroke="#0D3532" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M7.68 9.28A2.48 2.48 0 0 1 8.48 4.56a3.68 3.68 0 0 1 6.48-.16A2.56 2.56 0 0 1 16 9.28Z"/>
+    <path d="M6.6 19q1.8 0 1.8-1.8v-.6q0-2.2 2.2-2.2h2.8q2.2 0 2.2 2.2v.6q0 1.8 1.8 1.8Z" fill="#0D3532" stroke="none"/>
+    <rect x="5.2" y="18.65" width="13.6" height="1.4" rx="0.7" fill="#0D3532" stroke="none"/>
+    <path d="M4.6 17.2C2.4 14.6 2.4 11.4 4.2 9.2M2.4 9.6l2.2-.8.6 2.3"/>
+    <path d="M19.4 6.8c2.2 2.6 2.2 5.8.4 8M21.6 14.4l-2.2.8-.6-2.3"/>
+  </g>
+  <text x="190" y="154" font-family="Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="30" font-weight="600" fill="#171A23" letter-spacing="-0.02em">TabSync</text>
+
+  <!-- Headline -->
+  <text x="116" y="256" font-family="Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="52" font-weight="600" fill="#171A23" letter-spacing="-0.03em">Sync open tabs across</text>
+  <text x="116" y="320" font-family="Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="52" font-weight="600" fill="#171A23" letter-spacing="-0.03em">Chrome, Firefox, Edge &amp; Phone</text>
+
+  <!-- Subheadline -->
+  <text x="116" y="382" font-family="Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="24" font-weight="400" fill="#5D6475">No 60-tab paywalls. No browser lock-in. Privacy-first optional permissions.</text>
+
+  <!-- Feature pills -->
+  <rect x="116" y="438" width="218" height="44" rx="22" fill="#A3E0D2" fill-opacity="0.45"/>
+  <text x="142" y="466" font-family="Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="17" font-weight="600" fill="#0D3532">⌘K Unified Search</text>
+
+  <rect x="352" y="438" width="268" height="44" rx="22" fill="#EEF0F5"/>
+  <text x="378" y="466" font-family="Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="17" font-weight="500" fill="#171A23">Zero &lt;all_urls&gt; Access</text>
+
+  <rect x="638" y="438" width="236" height="44" rx="22" fill="#EEF0F5"/>
+  <text x="664" y="466" font-family="Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="17" font-weight="500" fill="#171A23">Free · Chrome &amp; Firefox</text>
+</svg>

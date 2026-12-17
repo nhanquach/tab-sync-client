@@ -1,0 +1,473 @@
+/* backdrop-filter over content that moves every scroll frame means the backdrop is
+   re-blurred per frame — the single biggest cost in these two scenes. Same tint, no blur. */
+.ss-root .glass,
+.ss-root .glass-strong {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: hsl(var(--card) / 0.94);
+}
+
+/*
+ * Scroll-driven sync scene. The hook writes --p (0..1) on .ss-root; everything below is
+ * pure CSS maths on it. Four beats map to --t1..--t4 (each 0..1 inside its window):
+ *   t1 lift a tab off the source   t2 travel into the account
+ *   t3 fan out to other devices    t4 flatten, dim, show ⌘K
+ * Geometry is a fixed-size "world": vertical on phones, horizontal from 1024px.
+ * Each beat is eased with smoothstep (--e1..--e4) so nothing starts or stops abruptly, and the
+ * camera drifts a couple of degrees while the tab travels.
+ */
+.ss-root {
+  --p: 0;
+  --W: 320px;
+  --H: 460px;
+  --cw: 138px;
+  --rx: 10deg;
+  --ry: 0deg;
+  /* Flying card A: source -> account (a1), account -> Firefox (a2). Card B: account -> phone. */
+  --a1x: 83px;
+  --a1y: 156px;
+  --a2x: -83px;
+  --a2y: 196px;
+  --bx: 83px;
+  --by: 196px;
+  --t1: clamp(0, calc((var(--p) - 0.04) / 0.18), 1);
+  --t2: clamp(0, calc((var(--p) - 0.25) / 0.23), 1);
+  --t3: clamp(0, calc((var(--p) - 0.52) / 0.24), 1);
+  --t4: clamp(0, calc((var(--p) - 0.8) / 0.15), 1);
+  /* smoothstep: same ends, no abrupt starts or stops */
+  --e1: calc(var(--t1) * var(--t1) * (3 - 2 * var(--t1)));
+  --e2: calc(var(--t2) * var(--t2) * (3 - 2 * var(--t2)));
+  --e3: calc(var(--t3) * var(--t3) * (3 - 2 * var(--t3)));
+  --e4: calc(var(--t4) * var(--t4) * (3 - 2 * var(--t4)));
+  height: 340vh;
+}
+
+.ss-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 3.5rem 1rem 0.75rem;
+  overflow: hidden;
+}
+
+.ss-captions {
+  display: grid;
+  width: min(100%, 32rem);
+  min-height: 5rem;
+  text-align: center;
+}
+.ss-cap,
+.ss-dot {
+  --on: clamp(
+    0,
+    min(calc((var(--p) - var(--ca)) / 0.03), calc((var(--cb) - var(--p)) / 0.03)),
+    1
+  );
+}
+.ss-cap {
+  grid-area: 1 / 1;
+  opacity: var(--on);
+  transform: translateY(calc((1 - var(--on)) * 8px));
+}
+.ss-dot {
+  height: 6px;
+  width: calc(6px + var(--on) * 14px);
+  border-radius: 9999px;
+  background: hsl(var(--primary-ink));
+  opacity: calc(0.25 + 0.75 * var(--on));
+}
+
+.ss-persp {
+  flex: none;
+  width: var(--W);
+  height: var(--H);
+  perspective: 1400px;
+}
+.ss-world {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--rx) * (1 - var(--e4)) - var(--e2) * 1.5deg + var(--e3) * 1deg))
+    rotateY(calc(var(--ry) * (1 - var(--e4)) + var(--e2) * 3deg - var(--e3) * 2deg));
+}
+
+/* Slabs: device windows and the account plane. --k lights the edge while a tab is "in" it. */
+.ss-slab {
+  --k: 0;
+  position: absolute;
+  border-radius: 1rem;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow:
+    0 1px 2px hsl(var(--shadow-color) / 0.06),
+    0 0 0 calc(var(--k) * 2px) hsl(var(--primary-ink) / calc(var(--k) * 0.5));
+  transform: translateZ(var(--z, 0px));
+  opacity: calc(1 - var(--e4) * 0.7);
+}
+.ss-source {
+  --k: calc(var(--t1) * (1 - var(--t2)));
+  --z: 24px;
+  left: 0;
+  top: 0;
+  width: 320px;
+  height: 96px;
+}
+.ss-acct {
+  --k: calc(var(--t2) * (1 - var(--t3)));
+  --z: -40px;
+  left: 0;
+  top: 160px;
+  width: 320px;
+  height: 120px;
+}
+.ss-ff,
+.ss-phone,
+.ss-edge {
+  --k: calc(var(--t3) * (1 - var(--t4)));
+  --z: -30px;
+  top: 352px;
+  width: 154px;
+  height: 108px;
+}
+/* Windows stacked behind Chrome: the browsers a tab can also come from. Wide screens only. */
+.ss-behind,
+.ss-edge,
+.ss-card-c,
+.ss-line-c {
+  display: none;
+}
+.ss-ff {
+  left: 0;
+}
+.ss-phone {
+  --z: -70px;
+  left: 166px;
+}
+
+/* Soft ground shadow behind the lower slabs: the plane the scene stands on. Kept inside the
+   world's box so nothing hangs off the pinned viewport. */
+.ss-floor {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: 0;
+  height: 44%;
+  background: radial-gradient(52% 58% at 50% 62%, hsl(var(--shadow-color) / 0.16), transparent 72%);
+  transform: translateZ(-90px);
+  opacity: calc(1 - var(--e4) * 0.8);
+  pointer-events: none;
+}
+
+/* Landing pulse: a rim that swells once and dies as the tab settles into the account. */
+.ss-ring {
+  --r: clamp(0, calc((var(--t2) - 0.78) / 0.22), 1);
+  position: absolute;
+  inset: 0;
+  border: 1px solid hsl(var(--primary-ink) / 0.55);
+  border-radius: inherit;
+  opacity: calc(var(--r) * (1 - var(--r)) * 3.6);
+  transform: scale(calc(1 + var(--r) * 0.06));
+  pointer-events: none;
+}
+
+.ss-chip {
+  opacity: clamp(0, calc(var(--e2) * 3 - var(--i)), 1);
+  transform: translateY(calc((1 - clamp(0, calc(var(--e2) * 3 - var(--i)), 1)) * 6px));
+}
+
+/* The tab that travels (A) and its copy (B). */
+.ss-card {
+  position: absolute;
+  width: var(--cw);
+  box-shadow:
+    0 calc(var(--e1) * 6px + 1px) calc(var(--e1) * 18px + 2px) hsl(var(--shadow-color) / calc(0.1 + var(--e1) * 0.1)),
+    0 0 0 1px hsl(var(--shadow-color) / 0.04);
+  border-color: hsl(var(--primary-ink) / 0.6) !important;
+  will-change: transform;
+}
+.ss-card-a {
+  left: 8px;
+  top: 40px;
+  opacity: calc(1 - var(--e4) * 0.7);
+  transform: translate3d(
+      calc(var(--e2) * var(--a1x) + var(--e3) * var(--a2x)),
+      calc(var(--e2) * var(--a1y) + var(--e3) * var(--a2y)),
+      calc(var(--e1) * (1 - var(--e3)) * 50px)
+    )
+    scale(calc(1 - var(--e2) * (1 - var(--e2)) * 0.08 - var(--e3) * (1 - var(--e3)) * 0.08));
+}
+.ss-card-c {
+  left: 91px;
+  top: 196px;
+  opacity: min(clamp(0, calc(var(--t3) * 30), 1), calc(1 - var(--e4) * 0.7));
+  transform: translate3d(calc(var(--e3) * var(--cx, 83px)), calc(var(--e3) * var(--cy, 196px)), 0)
+    scale(calc(1 - var(--e3) * (1 - var(--e3)) * 0.08));
+}
+.ss-card-b {
+  left: 91px;
+  top: 196px;
+  opacity: min(clamp(0, calc(var(--t3) * 30), 1), calc(1 - var(--e4) * 0.7));
+  transform: translate3d(
+      calc(var(--e3) * var(--bx)),
+      calc(var(--e3) * var(--by)),
+      calc((1 - var(--e3)) * 50px)
+    )
+    scale(calc(1 - var(--e3) * (1 - var(--e3)) * 0.08));
+}
+
+.ss-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: calc(1 - var(--e4));
+}
+.ss-lines-d {
+  display: none;
+}
+.ss-line {
+  fill: none;
+  stroke: hsl(var(--primary-ink));
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+.ss-line-1 {
+  stroke-dashoffset: calc(1 - var(--e2));
+}
+.ss-line-2 {
+  stroke-dashoffset: calc(1 - var(--e3));
+}
+.ss-track {
+  opacity: calc(max(var(--t2) * (1 - var(--e3)), var(--t3) * (1 - var(--e4))));
+  fill: none;
+  stroke: hsl(var(--muted-foreground) / 0.35);
+  stroke-width: 1;
+  stroke-dasharray: 3 6;
+}
+
+.ss-palette {
+  position: absolute;
+  left: 10px;
+  top: 150px;
+  width: 300px;
+  /* --out: the palette sinks toward the account slab and dissolves as the scene hands over to
+     FeatureStage, which catches it arriving from the top of its window. One downward gesture,
+     two sections — but it never crosses the footer that owns the bottom of the pin. */
+  --out: clamp(0, calc((var(--p) - 0.88) / 0.12), 1);
+  /* Shrinks and lifts toward where FeatureStage grows it back: same 0.7 scale at the seam. */
+  /* No fade: the palette leaves the scene as a solid object and the next scene grows it back. */
+  opacity: var(--e4);
+  transform: translate3d(0, calc((1 - var(--e4)) * 24px - var(--out) * 90px), 60px)
+    scale(calc(1 - var(--out) * 0.3));
+  transform-origin: 50% 50%;
+  pointer-events: none;
+}
+
+/* Rows inside ⌘K arrive one after the other. */
+.ss-pal-late {
+  opacity: clamp(0, calc((var(--t4) - 0.45) / 0.3), 1);
+}
+
+/* Short viewports: the vertical scene is tall, so the closing lines step aside. */
+@media (max-height: 779px) {
+  .ss-pin .section-label {
+    display: none;
+  }
+}
+
+@media (max-height: 739px) {
+  .ss-pin .ss-late {
+    display: none;
+  }
+}
+
+/* The supported-browser strip only earns its space on a tall viewport. */
+.ss-foot {
+  display: none;
+}
+@media (min-width: 640px) and (min-height: 780px) {
+  .ss-foot {
+    display: flex;
+  }
+}
+
+/* Keep the first caption close to the hero on phones. The desktop scene needs its larger breathing room. */
+@media (max-width: 1023px) {
+  .ss-pin {
+    gap: 0.5rem;
+    padding: 1.5rem 1rem 0.75rem;
+  }
+  .ss-captions {
+    min-height: 3.5rem;
+  }
+}
+
+/* Ghost tabs behind the scene: the hero's tab field, kept faint, so the stage sits inside the
+   same world instead of floating on empty page. Depth only, never read. */
+.ss-ghost {
+  display: none;
+  position: absolute;
+  width: 190px;
+  opacity: calc(0.55 - var(--e4) * 0.45);
+  translate: 0 calc(var(--p) * var(--gs, -60px));
+  filter: blur(1.25px);
+  pointer-events: none;
+}
+/* The privacy line only appears with the last beat, where the scene goes quiet. */
+.ss-late {
+  opacity: var(--t4);
+}
+
+/* The scene is drawn in fixed pixels, so on a tall, wide window it reads small: zoom it up with
+   the viewport instead of leaving a band of empty page either side. */
+@media (min-width: 1024px) and (min-height: 820px) {
+  .ss-persp {
+    zoom: 1.06;
+  }
+}
+@media (min-width: 1280px) and (min-height: 880px) {
+  .ss-persp {
+    zoom: 1.12;
+  }
+}
+@media (min-width: 1500px) and (min-height: 940px) {
+  .ss-persp {
+    zoom: 1.2;
+  }
+}
+@media (min-width: 1750px) and (min-height: 1040px) {
+  .ss-persp {
+    zoom: 1.28;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ss-ghost {
+    display: block;
+  }
+  .ss-root {
+    --W: 960px;
+    --H: 440px;
+    --cw: 226px;
+    --rx: 12deg;
+    --ry: -18deg;
+    --a1x: 347px;
+    --a1y: 13px;
+    --a2x: 351px;
+    --a2y: -126px;
+    --bx: 351px;
+    --by: 160px;
+    --cx: 351px;
+    --cy: 18px;
+  }
+  .ss-source {
+    left: 16px;
+    top: 116px;
+    width: 250px;
+    height: 150px;
+  }
+  /* Two more windows peeking out behind Chrome, so "browsers" reads as a plural. */
+  .ss-behind {
+    display: block;
+    width: 250px;
+    height: 150px;
+  }
+  .ss-behind-1 {
+    left: 36px;
+    top: 100px;
+    --z: -20px;
+  }
+  .ss-behind-2 {
+    left: 56px;
+    top: 84px;
+    --z: -40px;
+  }
+  .ss-acct {
+    left: 355px;
+    top: 125px;
+    width: 250px;
+    height: 170px;
+  }
+  .ss-ff {
+    left: 710px;
+    top: 0;
+    width: 250px;
+    height: 140px;
+  }
+  .ss-edge {
+    display: block;
+    left: 710px;
+    top: 148px;
+    width: 250px;
+    height: 140px;
+  }
+  .ss-phone {
+    left: 710px;
+    top: 296px;
+    width: 250px;
+    height: 144px;
+  }
+  .ss-card-a {
+    left: 28px;
+    top: 162px;
+  }
+  .ss-card-b {
+    left: 375px;
+    top: 176px;
+  }
+  .ss-card-c {
+    display: block;
+    left: 375px;
+    top: 176px;
+  }
+  .ss-line-c {
+    display: block;
+  }
+  .ss-palette {
+    left: 300px;
+    top: 96px;
+    width: 360px;
+  }
+  .ss-lines-d {
+    display: block;
+  }
+  .ss-lines-m {
+    display: none;
+  }
+}
+
+/* No scrubbing: show the finished scene once, with the four steps listed under it. */
+@media (prefers-reduced-motion: reduce) {
+  .ss-root {
+    --p: 1 !important;
+    height: auto;
+  }
+  .ss-pin {
+    position: static;
+    height: auto;
+    padding: 2rem 1rem;
+  }
+  .ss-captions {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-height: 0;
+  }
+  .ss-cap {
+    grid-area: auto;
+    opacity: 1;
+  }
+  .ss-dots {
+    display: none;
+  }
+}

@@ -31,6 +31,7 @@ interface ISettingsProps {
   user: User;
   /** Open the change-password form straight away (password-reset link). */
   openChangePassword?: boolean;
+  onAccountDeleted?: () => void;
 }
 
 const Section: React.FC<{ label: string; tone?: "danger"; children: React.ReactNode }> = ({ label, tone, children }) => (
@@ -62,7 +63,7 @@ const RowButton = React.forwardRef<
 ));
 RowButton.displayName = "RowButton";
 
-const Settings: React.FC<ISettingsProps> = ({ user, openChangePassword = false }) => {
+const Settings: React.FC<ISettingsProps> = ({ user, openChangePassword = false, onAccountDeleted }) => {
   const [showPasswordForm, setShowPasswordForm] = useState(openChangePassword);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [confirmDeleteAccount, setConfirmDeleteAccount] = useState(false);
@@ -184,7 +185,7 @@ const Settings: React.FC<ISettingsProps> = ({ user, openChangePassword = false }
               <Tile hue={HUE.danger} icon={Trash2} />
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">Delete account</span>
-                <span className="block text-xs text-muted-foreground">Permanently remove your account and every synced tab.</span>
+                <span className="block text-xs text-muted-foreground">Permanently remove your account, devices, tabs, bookmarks, and notes.</span>
               </span>
               <ChevronRight className="h-4 w-4 shrink-0" aria-hidden />
             </button>
@@ -195,6 +196,7 @@ const Settings: React.FC<ISettingsProps> = ({ user, openChangePassword = false }
       <AccountDeleteConfirmDialog
         open={confirmDeleteAccount}
         onClose={() => setConfirmDeleteAccount(false)}
+        onDeleted={onAccountDeleted}
       />
     </AppShell>
   );

@@ -51,7 +51,7 @@ export const StatsDialog: React.FC<IStatsDialogProps> = ({ children, open, onOpe
   const fetchStats = async () => {
     setIsLoading(true);
     try {
-      // Fetch all tabs (limit 1000 to be safe, though 200 is current limit)
+      // Fetch up to 1,000 recent tabs per table for device/domain breakdowns; use exact counts for totals.
       const [openRes, archivedRes] = await Promise.all([
         getOpenTabs(1, 1000, "", "All", "TIME"),
         getArchivedTabs(1, 1000, "", "All", "TIME"),
@@ -88,8 +88,8 @@ export const StatsDialog: React.FC<IStatsDialogProps> = ({ children, open, onOpe
         .slice(0, 5); // Top 5
 
       setStats({
-        totalOpen: openTabs.length,
-        totalArchived: archivedTabs.length,
+        totalOpen: openRes.count ?? openTabs.length,
+        totalArchived: archivedRes.count ?? archivedTabs.length,
         byDevice,
         byDomain,
       });
@@ -160,6 +160,10 @@ export const StatsDialog: React.FC<IStatsDialogProps> = ({ children, open, onOpe
                 ))}
               </div>
             </section>
+
+            <p className="text-xs text-muted-foreground">
+              Retention: archived tabs are kept for 90 days (up to 2,000 per account), and open tabs from devices idle for 60+ days are automatically cleaned up.
+            </p>
           </div>
         ) : (
           <p className="py-8 text-center text-sm text-muted-foreground">No data available</p>

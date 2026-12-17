@@ -6,8 +6,11 @@ import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from
 
 import { getUser, signUp, signIn, resetPassword } from "./clients";
 
+import Landing from "./pages/Landing";
 import SignIn from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsOfService from "./pages/TermsOfService";
 
 import { ROUTES } from "./routes";
 import Home from "./pages/Home";
@@ -31,8 +34,12 @@ function AppContent() {
     getUser().then((userData) => {
       if (userData) {
         setUser(userData);
-        if (location.pathname === ROUTES.SIGN_IN || location.pathname === ROUTES.SIGN_UP) {
-            navigate(ROUTES.HOME);
+        if (
+          location.pathname === ROUTES.LANDING ||
+          location.pathname === ROUTES.SIGN_IN ||
+          location.pathname === ROUTES.SIGN_UP
+        ) {
+          navigate(ROUTES.HOME, { replace: true });
         }
       }
       setLoading(false);
@@ -50,6 +57,10 @@ function AppContent() {
       email,
       password,
     });
+
+    if (!error && data?.session && data?.user) {
+      setUser(data.user);
+    }
 
     return {
       data,
@@ -74,7 +85,8 @@ function AppContent() {
     }
 
     setUser(data.user);
-    navigate(ROUTES.HOME);
+    const redirectTo = (location.state as { redirectTo?: string } | null)?.redirectTo;
+    navigate(redirectTo || ROUTES.HOME, { replace: !!redirectTo });
 
     return {
       error: "",
@@ -83,6 +95,11 @@ function AppContent() {
 
   const onResetPassword = async ({ email }: { email: string }) => {
     return await resetPassword({ email });
+  };
+
+  const onAccountDeleted = () => {
+    setUser(null);
+    navigate(ROUTES.LANDING, { replace: true });
   };
 
   // MUI pieces (snackbar, a few layout primitives) use the same neutral tokens as shadcn/Tailwind.
@@ -140,15 +157,77 @@ function AppContent() {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <Routes>
-          <Route path={ROUTES.SIGN_IN} element={<SignIn signIn={onSignIn} onResetPassword={onResetPassword} />} />
-          <Route path={ROUTES.SIGN_UP} element={<SignUp signUp={onSignUp} />} />
-          <Route path={`${ROUTES.HOME}/:view?/:tabId?`} element={user ? <Home user={user} /> : <Navigate to={ROUTES.SIGN_IN} />} />
-          <Route path={ROUTES.BOOKMARKS} element={user ? <Bookmarks user={user} /> : <Navigate to={ROUTES.SIGN_IN} />} />
-          <Route path={ROUTES.NOTES} element={user ? <Notes user={user} /> : <Navigate to={ROUTES.SIGN_IN} />} />
-          <Route path={ROUTES.SETTINGS} element={user ? <Settings user={user} /> : <Navigate to={ROUTES.SIGN_IN} />} />
-          {/* Password-reset emails land here; open Settings with the change-password form. */}
-          <Route path={ROUTES.FORGOT_PASSWORD} element={user ? <Settings user={user} openChangePassword /> : <Navigate to={ROUTES.SIGN_IN} />} />
-          <Route path="*" element={<Navigate to={ROUTES.SIGN_IN} />} />
+        <Route
+          path={ROUTES.LANDING}
+          element={user ? <Navigate to={ROUTES.HOME} replace /> : <Landing />}
+        />
+        <Route
+          path={ROUTES.SIGN_IN}
+          element={
+            user ? (
+              <Navigate to={ROUTES.HOME} replace />
+            ) : (
+              <SignIn signIn={onSignIn} onResetPassword={onResetPassword} />
+            )
+          }
+        />
+        <Route
+          path={ROUTES.SIGN_UP}
+          element={user ? <Navigate to={ROUTES.HOME} replace /> : <SignUp signUp={onSignUp} />}
+        />
+        <Route path={ROUTES.PRIVACY} element={<PrivacyPolicy />} />
+        <Route path={ROUTES.TERMS} element={<TermsOfService />} />
+        <Route
+          path={`${ROUTES.HOME}/:view?/:tabId?`}
+          element={user ? <Home user={user} /> : <Navigate to={ROUTES.SIGN_IN} />}
+        />
+        <Route
+          path={ROUTES.SHARE}
+          element={
+            user ? (
+              <Home user={user} />
+            ) : (
+              <Navigate
+                to={ROUTES.SIGN_IN}
+                state={{ redirectTo: `${location.pathname}${location.search}` }}
+                replace
+              />
+            )
+          }
+        />
+        <Route
+          path={ROUTES.BOOKMARKS}
+          element={user ? <Bookmarks user={user} /> : <Navigate to={ROUTES.SIGN_IN} />}
+        />
+        <Route
+          path={ROUTES.NOTES}
+          element={user ? <Notes user={user} /> : <Navigate to={ROUTES.SIGN_IN} />}
+        />
+        <Route
+          path={ROUTES.SETTINGS}
+          element={
+            user ? (
+              <Settings user={user} onAccountDeleted={onAccountDeleted} />
+            ) : (
+              <Navigate to={ROUTES.SIGN_IN} />
+            )
+          }
+        />
+        {/* Password-reset emails land here; open Settings with the change-password form. */}
+        <Route
+          path={ROUTES.FORGOT_PASSWORD}
+          element={
+            user ? (
+              <Settings user={user} openChangePassword onAccountDeleted={onAccountDeleted} />
+            ) : (
+              <Navigate to={ROUTES.SIGN_IN} />
+            )
+          }
+        />
+        <Route
+          path="*"
+          element={<Navigate to={user ? ROUTES.HOME : ROUTES.LANDING} replace />}
+        />
       </Routes>
     </ThemeProvider>
   );

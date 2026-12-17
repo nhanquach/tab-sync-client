@@ -1,0 +1,544 @@
+/* backdrop-filter over content that moves every scroll frame means the backdrop is
+   re-blurred per frame — the single biggest cost in these two scenes. Same tint, no blur. */
+.fs-root .glass,
+.fs-root .glass-strong {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: hsl(var(--card) / 0.94);
+}
+
+/*
+ * Landing, second half: "everything else".
+ *
+ * FeatureStage — a pinned app window whose panes change with scroll, four beats:
+ *   search -> archived -> notes -> bookmarks. `useScrollProgress` writes --p; the beats are
+ *   --b1..--b4 and each pane / sidebar row lights up inside its own window.
+ * FeatureBento — the smaller features as tiles that animate once when they scroll into view.
+ */
+
+/* ---------- shared bits ---------- */
+
+.lf-beat {
+  --on: clamp(
+    0,
+    min(calc((var(--p) - var(--ca)) / 0.04), calc((var(--cb) - var(--p)) / 0.04)),
+    1
+  );
+}
+
+/* ---------- FeatureStage ---------- */
+
+.fs-root {
+  --p: 0;
+  /* Carousel geometry in px: --wh window height, --ch caption box height. Desktop only. */
+  --wh: 0px;
+  --ch: 0px;
+  --b1: clamp(0, calc((var(--p) - 0.03) / 0.25), 1);
+  --b2: clamp(0, calc((var(--p) - 0.28) / 0.25), 1);
+  --b3: clamp(0, calc((var(--p) - 0.53) / 0.25), 1);
+  --b4: clamp(0, calc((var(--p) - 0.78) / 0.22), 1);
+  /* One eased step per beat, summed: the stack slides by exactly one screen's worth each time.
+     Crossfading the panes instead would put two blocks of text on the same pixels. */
+  --s1: clamp(0, calc((var(--p) - 0.19) / 0.12), 1);
+  --s2: clamp(0, calc((var(--p) - 0.44) / 0.12), 1);
+  --s3: clamp(0, calc((var(--p) - 0.69) / 0.12), 1);
+  --y: calc(
+    var(--s1) * var(--s1) * (3 - 2 * var(--s1)) + var(--s2) * var(--s2) * (3 - 2 * var(--s2)) +
+      var(--s3) * var(--s3) * (3 - 2 * var(--s3))
+  );
+  /* --head has to finish before the first slide starts moving, or the carousel carries ⌘K away
+     mid-arrival. 0.06 of the section is ~18vh of scroll. */
+  --head: clamp(0, calc(var(--p) / 0.06), 1);
+  height: 300vh;
+}
+
+.fs-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 4rem 1rem 1.5rem;
+  overflow: hidden;
+}
+
+.fs-grid {
+  display: grid;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 80rem;
+  margin: 0 auto;
+}
+
+/* Narrow screens: one card per beat, stacked. Wide screens: the same track the window uses. */
+.fs-caps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.fs-captrack {
+  display: flex;
+  flex-direction: column;
+}
+.fs-cap {
+  border-radius: 0.75rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card) / 0.7);
+  padding: 0.75rem 0.875rem;
+}
+
+/* The window itself. */
+.fs-window {
+  position: relative;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: hsl(var(--card) / 0.92);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 1px 2px hsl(var(--shadow-color) / 0.06),
+    0 18px 40px -24px hsl(var(--shadow-color) / 0.35);
+  transform: perspective(1200px) rotateX(6deg) rotateY(-4deg);
+  transform-origin: 50% 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: 380px;
+}
+.fs-side {
+  display: none;
+}
+.fs-pane-wrap {
+  position: relative;
+  min-height: 380px;
+  overflow: hidden;
+}
+/* The carousel: all four panes in one column, slid by --y screens. */
+.fs-track {
+  will-change: transform;
+}
+.fs-slide {
+  overflow: hidden;
+}
+/* --on: how far this slide has arrived. The effects inside a pane still key off it. */
+.fs-slide:nth-child(1) {
+  --on: var(--head, 0);
+}
+.fs-slide:nth-child(2) {
+  --on: var(--s1, 0);
+}
+.fs-slide:nth-child(3) {
+  --on: var(--s2, 0);
+}
+.fs-slide:nth-child(4) {
+  --on: var(--s3, 0);
+}
+.fs-pane {
+  /* Own positioning context again: ⌘K anchors to its pane, not to the whole window. */
+  position: relative;
+  height: 100%;
+  padding: 0.75rem;
+}
+
+/* Sidebar rows inside the window (desktop only). */
+.fs-navrow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 12px;
+  color: hsl(var(--muted-foreground));
+}
+.fs-navrow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: hsl(var(--accent));
+  opacity: var(--on);
+}
+.fs-navrow::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: 2px;
+  background: hsl(var(--primary-ink));
+  opacity: var(--on);
+}
+
+/* Search: the palette that drops over the pane. */
+.fs-palette {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  top: 0.875rem;
+  max-width: 400px;
+  border-radius: 0.75rem;
+  border: 1px solid var(--glass-border);
+  background: hsl(var(--card));
+  box-shadow: 0 12px 30px -18px hsl(var(--shadow-color) / 0.4);
+  padding: 0.375rem;
+  opacity: calc(var(--head) * (1 - var(--s1)) * 1);
+  /* Scene 1 shrinks ⌘K and lifts it; this one starts small and low, then settles — same object,
+     same 0.7 scale at the seam, so the handover reads as a morph rather than a disappear. */
+  transform: translateY(calc((1 - var(--head)) * 84px)) scale(calc(0.7 + var(--head) * 0.3));
+  transform-origin: 50% 50%;
+}
+.fs-result {
+  opacity: clamp(0, calc(var(--on) * 2.2 - var(--i)), 1);
+}
+
+/* Notes: the body types itself in as the beat advances. */
+.fs-typed {
+  clip-path: inset(0 calc((1 - var(--on)) * 100%) 0 0);
+}
+
+/* Restore / export buttons that get pressed at the end of their beat. */
+.fs-press {
+  --k: clamp(0, calc((var(--on) - 0.55) / 0.25), 1);
+  box-shadow: 0 0 0 calc(var(--k) * 2px) hsl(var(--primary-ink) / calc(var(--k) * 0.35));
+}
+
+/* The avatar size/colour swatches in the last beat. */
+.fb-tile[data-in="true"] .fb-hues {
+  animation: lf-hue 9s linear infinite;
+}
+
+@media (min-width: 640px) {
+  .fs-cap {
+    border: 0;
+    background: transparent;
+    padding: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .fs-root {
+    --wh: clamp(320px, 48vh, 520px);
+    --ch: clamp(8.5rem, 22vh, 16rem);
+  }
+  .fs-pin {
+    padding: clamp(1rem, 5vh, 4.5rem) 2rem clamp(1rem, 4vh, 2rem);
+  }
+  .fs-grid {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.65fr);
+    align-items: center;
+    gap: clamp(0.75rem, 2.5vh, 3rem);
+  }
+  .fs-caps {
+    overflow: hidden;
+    height: var(--ch);
+  }
+  .fs-captrack {
+    height: calc(var(--ch) * 4 + 0px);
+    transform: translateY(calc(var(--y, 0) * -1 * var(--ch)));
+  }
+  .fs-cap {
+    height: var(--ch);
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    padding: 0;
+  }
+  .fs-cap > p {
+    overflow: hidden;
+  }
+  .fs-window {
+    grid-template-columns: 168px minmax(0, 1fr);
+    /* Explicit, so every carousel step is exactly one window tall — no percentage guessing. */
+    height: var(--wh);
+  }
+  .fs-side {
+    display: block;
+    border-right: 1px solid hsl(var(--border));
+    padding: 0.625rem 0.5rem;
+  }
+  .fs-pane-wrap {
+    height: var(--wh);
+    min-height: 0;
+    overflow: hidden;
+  }
+  .fs-track {
+    height: calc(var(--wh) * 4);
+    transform: translateY(calc(var(--y, 0) * -1 * var(--wh)));
+  }
+  .fs-slide {
+    height: var(--wh);
+  }
+  .fs-pane {
+    display: flex;
+    flex-direction: column;
+    padding: 0.875rem 1.125rem;
+  }
+  .fs-row {
+    height: clamp(26px, 4vh, 44px);
+    flex: none;
+  }
+  /* Same compact stack as the small version — the window is bigger, the layout is not stretched. */
+  .fs-pane > .space-y-1,
+  .fs-pane > .mt-2 {
+    flex: none;
+  }
+  /* Flat, like the rest of the app: a large box under perspective reads as broken, not dimensional. */
+  .fs-window {
+    transform: none;
+  }
+}
+
+/* Phones: the window is a lot of small text, so the four beats read as a list. */
+@media (max-width: 1023px) {
+  .fs-root {
+    height: auto;
+  }
+  .fs-pin {
+    position: static;
+    height: auto;
+    padding: 1.5rem 1rem 2.5rem;
+  }
+  .fs-window {
+    min-height: 440px;
+  }
+  .fs-window {
+    display: none;
+  }
+  .fs-caps {
+    gap: 0.75rem;
+  }
+}
+
+/* ---------- FeatureBento ---------- */
+
+.fb-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .fb-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .fb-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .fb-wide {
+    grid-column: span 2;
+  }
+}
+
+.fb-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid var(--glass-border);
+  background: hsl(var(--card) / 0.72);
+  padding: 0.875rem;
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+/* Motion only after the tile has scrolled in (see useInView). */
+.fb-tile[data-in="true"] .fb-anim {
+  animation: lf-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Insights bars grow to their share. */
+.fb-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: hsl(var(--muted-foreground) / 0.25);
+  overflow: hidden;
+}
+.fb-bar > span {
+  display: block;
+  height: 100%;
+  width: var(--w);
+  border-radius: inherit;
+  background: hsl(var(--hue, 172) 45% 55%);
+}
+.fb-tile[data-in="true"] .fb-bar > span {
+  animation: lf-grow 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d, 0ms);
+  transform-origin: left;
+}
+
+/* Bulk actions: rows tick themselves. */
+.fb-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 10px;
+  color: hsl(var(--muted-foreground));
+}
+.fb-box {
+  height: 12px;
+  width: 12px;
+  flex: none;
+  border-radius: 3px;
+  border: 1px solid hsl(var(--input));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+}
+.fb-tile[data-in="true"] .fb-box {
+  animation: lf-tick 2.4s ease-in-out infinite;
+  animation-delay: var(--d, 0ms);
+}
+
+/* QR block. */
+.fb-qr {
+  display: block;
+  /* Slightly tighter than the Settings version: a marketing tile, not a dialog. */
+  font-size: 0;
+}
+.fb-qr > div > div {
+  border-radius: 3px;
+  padding: 2px;
+}
+/* 66px over a 264 viewBox is exactly 0.25, so each 8-unit module lands on 2 whole pixels.
+   Anything finer and the code renders as grey texture instead of modules. */
+.fb-qr svg {
+  shape-rendering: crispEdges;
+}
+/* One soft scan sweep instead of pulsing every module. */
+.fb-tile[data-in="true"] .fb-qr {
+  animation: lf-scan 3.2s ease-in-out infinite;
+}
+@keyframes lf-scan {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px hsl(var(--border));
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px hsl(var(--border)),
+      0 0 0 3px hsl(var(--primary-ink) / 0.16);
+  }
+}
+
+/* Theme tile: half light, half dark. */
+.fb-split {
+  position: relative;
+  height: 34px;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+}
+.fb-split::after {
+  content: "";
+  position: absolute;
+  inset: 0 50% 0 0;
+  background: hsl(228 14% 97.5%);
+}
+.fb-tile[data-in="true"] .fb-split::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: hsl(235 10% 8%);
+  animation: lf-slide 5s ease-in-out infinite alternate;
+}
+
+@keyframes lf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lf-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes lf-tick {
+  0%,
+  35% {
+    background: transparent;
+    color: transparent;
+  }
+  45%,
+  85% {
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+  100% {
+    background: transparent;
+    color: transparent;
+  }
+}
+@keyframes lf-slide {
+  from {
+    left: 0;
+  }
+  to {
+    left: 50%;
+  }
+}
+@keyframes lf-hue {
+  to {
+    filter: hue-rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-root {
+    --p: 1 !important;
+    height: auto;
+  }
+  .fs-pin {
+    position: static;
+    height: auto;
+  }
+  .fs-window {
+    transform: none;
+  }
+  /* No scrub: lay the carousel out as a plain column. */
+  .fs-track,
+  .fs-captrack {
+    height: auto;
+    transform: none;
+  }
+  .fs-slide,
+  .fs-cap {
+    height: auto;
+  }
+  .fs-pane-wrap,
+  .fs-caps {
+    overflow: visible;
+  }
+  .fs-cap {
+    opacity: 1;
+    transform: none;
+  }
+  .fb-tile[data-in="true"] .fb-anim,
+  .fb-tile[data-in="true"] .fb-bar > span,
+  .fb-tile[data-in="true"] .fb-box,
+  .fb-tile[data-in="true"] .fb-qr,
+  .fb-tile[data-in="true"] .fb-hues,
+  .fb-tile[data-in="true"] .fb-split::before {
+    animation: none;
+  }
+}

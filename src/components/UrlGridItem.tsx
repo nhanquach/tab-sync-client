@@ -39,7 +39,7 @@ const UrlGridItem: React.FC<IUrlGridItemProps> = ({ tab, onSelect, isSelected, i
       onClick={() => !isExiting && onSelect?.(tab)}
     >
       <div className="flex min-w-0 items-center gap-2">
-        <Favicon src={tab.favIconUrl} />
+        <Favicon src={tab.favIconUrl} faviconHash={tab.favicon_hash} />
         <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{hostOf(tab.url)}</span>
         {isSelectionMode ? (
           <span

@@ -34,6 +34,10 @@ export const signUp = async ({
   return (await getClient()).signUp({ email, password });
 };
 
+export const resendConfirmationEmail = async (email: string) => {
+  return (await getClient()).resendConfirmationEmail(email);
+};
+
 export const getUser = async () => {
   return (await getClient()).getUser();
 };
@@ -98,6 +102,10 @@ export const removeTab = async (uids: string[], table?: string) => {
 
 export const archiveTab = async (tab: ITab[]) => {
   return (await getClient()).archiveTab(tab);
+};
+
+export const getFavicons = async (hashes: string[]) => {
+  return (await getClient()).getFavicons(hashes);
 };
 
 export const onOpenTabChange = async (

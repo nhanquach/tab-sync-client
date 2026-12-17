@@ -1,46 +1,53 @@
-# Getting Started with Create React App
+# TabSync Web Client
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Companion web app and Progressive Web App (PWA) for **TabSync** — view, search, archive, and manage your synced browser tabs, bookmarks, and per-device notes across devices.
+
+## Tech Stack
+
+- **Framework:** React 19 + TypeScript
+- **Build Tool:** Vite 6 + `vite-plugin-pwa`
+- **Styling & UI:** Tailwind CSS, shadcn/ui (Radix UI), Lucide icons, Material UI
+- **Routing:** React Router DOM v7
+- **Backend:** Supabase (Authentication, PostgreSQL, Realtime)
+- **Hosting:** Firebase Hosting
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 18+
+- pnpm (v10+)
+
+### Environment Variables
+
+Create a `.env` file in the project root with your Supabase credentials:
+
+```env
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_KEY=your-supabase-anon-key
+```
+
+### Development
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Starts the Vite development server with hot module replacement.
 
 ## Available Scripts
 
-In the project directory, you can run:
+- `pnpm dev` — Start the local Vite development server
+- `pnpm build` — Run TypeScript type-checking (`tsc -b`) and build production assets to `build/`
+- `pnpm preview` — Preview the production build locally
+- `pnpm lint` — Run ESLint across the repository
+- `pnpm deploy` — Build and deploy to Firebase Hosting
 
-### `yarn start`
+## Features
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
-
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
-
-### `yarn test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `yarn build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `yarn eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+- **Synced Open & Archived Tabs:** Browse tabs grouped by device with real-time Supabase updates, bulk archive/delete, and list or grid views.
+- **Deduplicated Favicons:** Resolves `favicon_hash` entries from `public.favicons` in batched queries with client-side caching.
+- **Bookmarks & Notes:** View browser bookmark backups and manage per-device notes.
+- **Command Palette (`⌘K` / `Ctrl+K`):** Server-side search across open tabs, archived tabs, bookmarks, and notes, plus quick navigation commands.
+- **PWA Share Target (`/share`):** Install as a PWA on mobile or desktop and share URLs directly into your synced tabs.

@@ -44,7 +44,7 @@ const TabDetails: React.FC<ITabDetailsProps> = ({
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
         <div className="flex items-start gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-white">
-            <Favicon src={tab.favIconUrl} className="h-5 w-5" />
+            <Favicon src={tab.favIconUrl} faviconHash={tab.favicon_hash} className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1 space-y-1">
             <p className="line-clamp-3 text-sm font-medium leading-snug">{tab.title}</p>
