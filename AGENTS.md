@@ -5,11 +5,11 @@ This document provides essential guidelines for agentic coding agents working in
 ## Build & Development Commands
 
 ### Core Commands
-- `yarn dev` - Start development server (Vite)
-- `yarn build` - Build for production (TypeScript compile + Vite build)
-- `yarn lint` - Run ESLint on all files
-- `yarn preview` - Preview production build locally
-- `yarn deploy` - Build and deploy to Firebase
+- `pnpm dev` - Start development server (Vite)
+- `pnpm build` - Build for production (TypeScript compile + Vite build)
+- `pnpm lint` - Run ESLint on all files
+- `pnpm preview` - Preview production build locally
+- `pnpm deploy` - Build and deploy to Firebase
 
 ### Testing
 - No test framework currently configured (no test files found in src/)
@@ -217,8 +217,8 @@ useEffect(() => {
 ## Development Workflow
 
 ### Before Committing
-1. Run `yarn lint` to check for ESLint errors
-2. Run `yarn build` to ensure TypeScript compilation succeeds
+1. Run `pnpm lint` to check for ESLint errors
+2. Run `pnpm build` to ensure TypeScript compilation succeeds
 3. Test functionality in development mode
 
 ### Code Quality

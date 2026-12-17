@@ -16,7 +16,7 @@ Companion web app and Progressive Web App (PWA) for **TabSync** — view, search
 ### Prerequisites
 
 - Node.js 18+
-- Yarn (or npm / pnpm)
+- pnpm (v10+)
 
 ### Environment Variables
 
@@ -30,19 +30,19 @@ VITE_SUPABASE_KEY=your-supabase-anon-key
 ### Development
 
 ```bash
-yarn install
-yarn dev
+pnpm install
+pnpm dev
 ```
 
 Starts the Vite development server with hot module replacement.
 
 ## Available Scripts
 
-- `yarn dev` — Start the local Vite development server
-- `yarn build` — Run TypeScript type-checking (`tsc -b`) and build production assets to `build/`
-- `yarn preview` — Preview the production build locally
-- `yarn lint` — Run ESLint across the repository
-- `yarn deploy` — Build and deploy to Firebase Hosting
+- `pnpm dev` — Start the local Vite development server
+- `pnpm build` — Run TypeScript type-checking (`tsc -b`) and build production assets to `build/`
+- `pnpm preview` — Preview the production build locally
+- `pnpm lint` — Run ESLint across the repository
+- `pnpm deploy` — Build and deploy to Firebase Hosting
 
 ## Features
 
